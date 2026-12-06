@@ -77,10 +77,7 @@ function Hero() {
         <p className={`mt-4 max-w-[520px] text-base leading-relaxed ${muted}`} data-rv style={delay(0.12)}>ЭЕШ, SAT-д бэлтгэхэд хэрэгтэй бүх зүйл нэг дор. Сүүлийн 20 жилийн ЭЕШ-ийн бодлого, бодит форматтай SAT сорил. Онолын мэдлэгээ ахиулж, шалгалтадаа үр дүнтэйгээр бэлд.</p>
         <div className="mt-6 flex flex-wrap gap-2.5" data-rv style={delay(0.18)}>
           <Link href="/register" className="btn-dark !bg-[#2B4BE8] hover:!bg-[#1E36B8] max-sm:!h-11 max-sm:!px-5 max-sm:!text-[15px]">Үнэгүй эхлэх<ArrowRight size={18}/></Link>
-          <Link href="/pricing" className={`${btnOutline} max-sm:!h-11 max-sm:!px-5 max-sm:!text-[15px]`}>Би эцэг эх</Link>
-          <Link href="/register" className={`${btnOutline} max-sm:!h-11 max-sm:!px-5 max-sm:!text-[15px]`}>Би багш</Link>
         </div>
-        <div className={`mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] ${muted}`} data-rv style={delay(0.24)}>{["Картын мэдээлэл шаардахгүй", "Бүх тайлбар монгол хэл дээр"].map((x) => <span key={x} className="inline-flex items-center gap-1.5"><Check size={14} strokeWidth={3} className="text-[#1FA97A]"/>{x}</span>)}<Link href="/pricing" className="font-medium text-[#0B1030] underline decoration-[1.5px] underline-offset-4">Сургуулиудад зориулсан EzMath →</Link></div>
       </div>
       <HeroClimb/>
     </div>
