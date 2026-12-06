@@ -43,7 +43,7 @@ export async function SatHub({ tests }: { tests: Test[] }) {
     { title: "Reading & Writing", tests: sectionTests.filter((test) => sectionForSubject(test.subject) === "Reading and Writing") },
     { title: "Бусад", tests: sectionTests.filter((test) => !sectionForSubject(test.subject)) },
   ].filter((group) => group.tests.length);
-  const jumps = [["#mocks", "Бүтэн mock", mocks.length], ["#sections", "Хэсгийн сорил", sectionTests.length], ["#bank", "Бодлогын сан", questions.length]] as const;
+  const jumps = [["#mocks", "Бүтэн mock", mocks.length], ["#sections", "Хэсэгчилсэн сорил", sectionTests.length], ["#bank", "Бодлогын сан", questions.length]] as const;
 
   return <div className="mt-8">
     <nav aria-label="SAT хэсгүүд" className="flex flex-wrap gap-2">{jumps.map(([href, label, count]) => <a key={href} href={href} className="inline-flex items-center gap-2 rounded-full border-2 border-[#EEF0F6] bg-white px-4 py-2 text-sm font-semibold transition hover:border-[#2B4BE8] hover:text-[#2B4BE8]">{label}<span className="rounded-full bg-[#F1F3F8] px-2 py-px text-xs text-[#5B6275]">{count}</span></a>)}</nav>
@@ -51,20 +51,20 @@ export async function SatHub({ tests }: { tests: Test[] }) {
     {/* Phones and tablets: two stacked sections of cards. Desktop (lg+): two equal-height panels side by side with compact test rows. */}
     <div className="mt-10 lg:grid lg:grid-cols-2 lg:gap-6">
       <section id="mocks" className="scroll-mt-24 lg:flex lg:flex-col lg:rounded-[28px] lg:border-2 lg:border-[#EEF0F6] lg:bg-white lg:p-7">
-        <SectionHead art="calculator" tile="#E9FBF2" title="Бүтэн mock шалгалт" text="Бодит шалгалтын хугацаа, бүтэцтэй. Дугаараар нь дарааллаар өгөөрэй."/>
+        <SectionHead art="calculator" tile="#E9FBF2" title="Бүтэн mock шалгалт" text="Бодит шалгалтын хугацаа, бүтэц. Хүссэн сорилоо сонгоод өгөөрэй."/>
         {mocks.length ? <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:gap-3">{mocks.map((test, index) => <li key={test.id}><SatTestCard test={test} number={index + 1}/></li>)}</ol>
           : <EmptyState className="mt-6" pose="sleep" title="Mock шалгалт удахгүй нэмэгдэнэ"/>}
         <p className="hidden rounded-2xl bg-[#F7F8FC] px-4 py-3.5 text-sm leading-6 text-[#5B6275] lg:mt-auto lg:block"><b className="font-semibold text-[#0B1030]">Зөвлөмж:</b> Mock-ийг бодит шалгалт шиг нэг дор, цагтай өг. Дууссаны дараа AI дүн шинжилгээ сул сэдвийг чинь харуулна.</p>
       </section>
 
       <section id="sections" className="mt-14 scroll-mt-24 lg:mt-0 lg:rounded-[28px] lg:border-2 lg:border-[#EEF0F6] lg:bg-white lg:p-7">
-        <SectionHead art="stopwatch" tile="#FFF0E6" title="Хэсгийн сорил" text="Нэг хэсгийг тусад нь, бодит хугацаагаар дадлага хий."/>
+        <SectionHead art="stopwatch" tile="#FFF0E6" title="Хэсэгчилсэн сорил" text="Хүссэн сэдвээ сонгон сорил өгөөрэй."/>
         {groups.length ? groups.map((group) => <div key={group.title} className="mt-6 lg:mt-5"><h3 className="text-xs font-semibold uppercase tracking-[.14em] text-[#9AA0B4]">{group.title}</h3><div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:gap-3">{group.tests.map((test) => <SatTestCard key={test.id} test={test}/>)}</div></div>)
-          : <EmptyState className="mt-6" pose="sleep" title="Хэсгийн сорил удахгүй нэмэгдэнэ"/>}
+          : <EmptyState className="mt-6" pose="sleep" title="Хэсэгчилсэн сорил удахгүй нэмэгдэнэ"/>}
       </section>
     </div>
     <section id="bank" className="mt-16 scroll-mt-24">
-      <SectionHead art="target" tile="#E8EEFF" title="Бодлогын сан" text="Хэсэг, домэйн, ур чадвар, түвшингээр шүүгээд бод. Бодлого бүрийн дараа зөв хариу, тайлбар шууд гарна. Буруу хариулсан, тэмдэглэсэн асуултаа дахин давт."/>
+      <SectionHead art="target" tile="#E8EEFF" title="Бодлогын сан" text="Хүссэн сэдвээ сонгоод сорилоо өг. Сэдэв бүр дээр өөрийн анализ тайланг гаргуулан ав."/>
       <div className="mt-6"><BankBrowser sections={sections} questions={compact} signedIn={Boolean(identity)}/></div>
       {unplaced > 0 && <p className="mt-4 text-xs text-[#5B6275]">{unplaced} асуултын хэсэг тодорхойгүй тул санд ороогүй байна.</p>}
     </section>

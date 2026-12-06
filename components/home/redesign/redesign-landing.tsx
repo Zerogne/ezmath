@@ -17,9 +17,9 @@ const btnOutline = "btn-outline";
 const muted = "text-[#5B6275]";
 
 const steps = [
-  { n: "01", title: "Түвшингээ тогтоо", text: "25 минутын сорил өгөөд таамагласан оноо, хамгийн их оноо алдаж буй сэдвүүдээ хар.", bg: "#E8EEFF" },
-  { n: "02", title: "Хувийн төлөвлөгөө ав", text: "Шалгалтын өдөр, зорилтот оноогоо оруул. Төлөвлөгөө чиний ахицаар өөрөө шинэчлэгдэнэ.", bg: "#FFF6CC" },
-  { n: "03", title: "Зорилтот оноондоо хүр", text: "Сул сэдэв дээр төвлөрсөн бодлого, дасгал, онолын тайлбараар ахиц гарга.", bg: "#E9FBF2" },
+  { n: "01", title: "Түвшингээ тогтоо", text: "Ердөө 25 минутын сорил өгөөд л түвшингээ тогтоож, зөвхөн чамд зориулсан тайланг аваарай.", bg: "#E8EEFF" },
+  { n: "02", title: "Хувийн төлөвлөгөө ав", text: "Шалгалтын өдөр, зорьсон оноогоо оруулаад л төлөвлөгөөгөө гаргуулж аваарай.", bg: "#FFF6CC" },
+  { n: "03", title: "Зорилтот оноондоо хүр", text: "Өөрийн сул сэдвийг олж, бодлого, онолын мэдлэгээр түвшингөө ахиулаарай.", bg: "#E9FBF2" },
 ];
 const focusTopics = [["Функц ба график", 72, BLUE], ["Тригонометр", 58, "#FFB020"], ["Магадлал & статистик", 41, "#FF6FA8"]] as const;
 const planTasks = [["Функц ба график", "ЭЕШ", "30 мин"], ["Тригонометр", "ЭЕШ", "25 мин"], ["Algebra", "SAT", "15 мин"]] as const;
@@ -71,10 +71,10 @@ function Hero() {
       {/* From xl the copy floats over the empty sky in the scene's upper-left; below that it stacks above the scene. */}
       <div className="relative z-10 max-w-[600px] xl:absolute xl:left-[112px] xl:top-8">
         <p className="inline-flex items-center gap-2 rounded-full border-2 border-[#DDE3FF] bg-white py-1 pl-1 pr-3.5 text-[13px] font-semibold text-[#2B4BE8]" data-rv>
-          <span className="rounded-full bg-[#2B4BE8] px-2.5 py-0.5 text-white">ЭЕШ</span><span className="rounded-full bg-[#F2B740] px-2.5 py-0.5 text-[#0B1030]">SAT</span>Математикийн бэлтгэл
+          <span className="rounded-full bg-[#2B4BE8] px-2.5 py-0.5 text-white">ЭЕШ</span><span className="rounded-full bg-[#F2B740] px-2.5 py-0.5 text-[#0B1030]">SAT</span>Математикийг хашраая
         </p>
-        <h1 className="rd-display mt-4 text-[32px] leading-[1.1] sm:text-[40px] xl:text-[42px] min-[1440px]:text-[46px]" data-rv style={delay(0.06)}>Өнөөдрөөс ЭЕШ өдөр хүртэл оноогоо <Squiggle>алхам алхмаар</Squiggle> өсгө</h1>
-        <p className={`mt-4 max-w-[520px] text-base leading-relaxed ${muted}`} data-rv style={delay(0.12)}>Сүүлийн 20 жилийн ЭЕШ-ийн бодлого, бодит форматтай SAT сорил, онолын хичээл. Алдаа бүрээ ойлгож, сул сэдвээ анализаар олоорой.</p>
+        <h1 className="rd-display mt-4 text-[32px] leading-[1.1] sm:text-[40px] xl:text-[42px] min-[1440px]:text-[46px]" data-rv style={delay(0.06)}>Өнөөдрөөс ЭЕШ хүртэл оноогоо <Squiggle>алхам алхамаар</Squiggle> өсгө</h1>
+        <p className={`mt-4 max-w-[520px] text-base leading-relaxed ${muted}`} data-rv style={delay(0.12)}>ЭЕШ, SAT-д бэлтгэхэд хэрэгтэй бүх зүйл нэг дор. Сүүлийн 20 жилийн ЭЕШ-ийн бодлого, бодит форматтай SAT сорил. Онолын мэдлэгээ ахиулж, шалгалтадаа үр дүнтэйгээр бэлд.</p>
         <div className="mt-6 flex flex-wrap gap-2.5" data-rv style={delay(0.18)}>
           <Link href="/register" className="btn-dark !bg-[#2B4BE8] hover:!bg-[#1E36B8] max-sm:!h-11 max-sm:!px-5 max-sm:!text-[15px]">Үнэгүй эхлэх<ArrowRight size={18}/></Link>
           <Link href="/pricing" className={`${btnOutline} max-sm:!h-11 max-sm:!px-5 max-sm:!text-[15px]`}>Би эцэг эх</Link>
@@ -93,7 +93,7 @@ function SectionTitle({ children, className = "" }: { children: ReactNode; class
 
 function Steps() {
   return <section className={`${container} pb-24 pt-6 lg:pb-[120px]`}>
-    <SectionTitle>Оношил, төлөвлө, <Squiggle>ухаалгаар</Squiggle> дасгал хий</SectionTitle>
+    <SectionTitle>Өөрийн түвшнийг шалгаж, <Squiggle>үр дүнтэйгээр</Squiggle> бэлд</SectionTitle>
     <div className="mt-14 grid gap-5 lg:grid-cols-3">{steps.map((step, i) => <article key={step.n} className="overflow-hidden rounded-3xl border-2 border-[#EEF0F6] bg-white" data-rv style={delay(i * 0.09)}>
       <div className="relative h-[300px] overflow-hidden px-[30px] pt-8" style={{ background: step.bg }}>{i === 0 ? <DiagnosticMini/> : i === 1 ? <PlanMini/> : <PracticeMini/>}</div>
       <div className="px-[26px] pb-[30px] pt-6"><p className="rd-display text-[30px] font-light text-[#8A90A2]">{step.n}</p><h3 className="rd-display mt-2.5 text-2xl">{step.title}</h3><p className={`mt-2.5 text-[15px] leading-relaxed ${muted}`}>{step.text}</p></div>
@@ -157,7 +157,7 @@ const panel = "rounded-[18px] border-2 border-[#EEF0F6] bg-white p-[22px]";
 
 function FeatureQuestionBank() {
   return <section className={`${container} pt-24 lg:pt-[120px]`}>
-    <FeatureHead chip="Бодлогын сан" chipBg={BLUE} chipIcon="∑" title={<>Бодлого дээр<br/>гацахаа боль</>} text="ЭЕШ-ийн 20 жилийн бодлого бүрт алхам алхмаар бодолт. Гацсан алхмаа нээж хараад, холбоотой онолын хичээлээ шууд үзээрэй."/>
+    <FeatureHead chip="Бодлогын сан" chipBg={BLUE} chipIcon="∑" title={<>Нэг бодлогыг олон цаг боддог<br/>үе ард өнгөрсөн</>} text="Сүүлийн 20 жилийн ЭЕШ-ийн бүх бодлого, алхам алхамаар тайлбарласан хариултуудын сан."/>
     <Mock peek={<Peek pose="point"/>} tile={["notebook", "#E8EEFF"]} tilePos={{ left: -34, top: -40, rotate: "-9deg" }}>
       <div className="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
         <div className={panel}>
@@ -178,7 +178,7 @@ function FeatureQuestionBank() {
 
 function FeaturePlanner() {
   return <section className={`${container} pt-24 lg:pt-[120px]`}>
-    <FeatureHead chip="Сорил төлөвлөгч" chipBg="#FFB020" chipIcon={<Clock3 size={16}/>} title={<>Юу давтахаа бодож<br/>цаг бүү үр</>} text="Шалгалтын өдөр, зорилтот оноогоо оруулахад долоо хоног бүрийн төлөвлөгөө гарна. Сорил бүрийн дараа төлөвлөгөө дахин тооцоологдоно."/>
+    <FeatureHead chip="Сорил төлөвлөгч" chipBg="#FFB020" chipIcon={<Clock3 size={16}/>} title={<>Чаддаг сэдвээ л дахин дахин<br/>давтсаар байна уу?</>} text="7 хоног бүр зөвхөн чамд зориулсан төлөвлөгөө, анализыг гаргаж өгнө. Тогтмол сорил өгч өөрийн ахицыг тэмдэглээрэй."/>
     <Mock peek={<Peek pose="laptop"/>} tile={["stopwatch", "#FFF6CC"]} tilePos={{ right: -30, top: -44, rotate: "8deg" }}>
       <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
         <div className="flex flex-col gap-3"><p className="p-1 text-[15px] font-semibold">Энэ долоо хоног</p>{weekPlan.map((item) => <div key={item.day} className={`${panel} grid grid-cols-[56px_1fr_auto] items-center gap-4 !p-4`}>
@@ -197,7 +197,7 @@ function FeaturePlanner() {
 
 function FeatureAnalytics() {
   return <section className={`${container} pt-24 lg:pt-[120px]`}>
-    <FeatureHead chip="Ахицын анализ" chipBg="#FF6FA8" chipIcon={<TrendingUp size={16}/>} title={<>Сул сэдвээ шалгалтаас<br/>өмнө ол</>} text="Сэдэв тус бүрийн гүйцэтгэл, бодох хурд, алдааны давтамжаа хар. Аль сэдэв оноо хамгийн их алдуулж байгааг тодорхой харуулна."/>
+    <FeatureHead chip="Ахицын анализ" chipBg="#FF6FA8" chipIcon={<TrendingUp size={16}/>} title={<>Өдөр бүр сорил өгч<br/>өөрийн сул сэдвийг ол</>} text="Аль сэдэв дээр хамгийн их оноо алдаж байгаагаа тодорхойл. Мөн сэдэв тус бүрийн гүйцэтгэлийн тайлангаа аваарай."/>
     <Mock peek={<Peek pose="think"/>} tile={["chart", "#FFE4EF"]} tilePos={{ left: -30, bottom: -36, rotate: "-7deg" }}>
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
         <div className={panel}><div className="flex items-center justify-between"><p className="text-[15px] font-semibold">Сэдэв тус бүрийн гүйцэтгэл</p><span className={`rounded-md bg-[#F1F3F8] px-[7px] py-[3px] text-[11px] font-semibold ${muted}`}>Сүүлийн 30 хоног</span></div>
@@ -234,7 +234,7 @@ function ClosingCta() {
     <Cloud className="rd-cloud" style={{ left: "78%", top: 40, width: 300, opacity: 0.9 }}/>
     <Cloud className="rd-cloud" style={{ left: "57%", top: 180, width: 180, opacity: 0.6 }}/>
     <div className={`${container} relative z-[2] text-center`}>
-      <h2 className="rd-display text-[34px] leading-[1.1] sm:text-5xl lg:text-[56px]" data-rv>Маргаашийг хүлээх хэрэггүй —<br/><Squiggle>яг одоо</Squiggle> эхэл!</h2>
+      <h2 className="rd-display text-[34px] leading-[1.1] sm:text-5xl lg:text-[56px]" data-rv>Маргааш гэж хойшлуулалгүй<br/><Squiggle>яг одооноос</Squiggle> эхэл.</h2>
       <p className={`mt-[18px] text-lg lg:text-[19px] ${muted}`} data-rv style={delay(0.08)}>25 минутын сорил өгөөд өөртөө тохирсон төлөвлөгөөгөө аваарай.</p>
       <div className="mt-[30px] flex flex-wrap justify-center gap-2.5" data-rv style={delay(0.16)}><Link href="/tests" className={btnDark}>Үнэгүй сорил өгөх</Link><Link href="/pricing" className={btnOutline}>Үнийн багц харах</Link></div>
     </div>

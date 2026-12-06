@@ -23,7 +23,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
   return <>
     <Navbar/>
     <main className="py-12 sm:py-16">
-      <div className="container-page"><PageHero chip="Үнийн багц" chipIcon="₮" chipBg="#FFB020" title="Өөрт тохирох багцаа сонго" text="Бүх багц ижил боломжтой — зөвхөн хугацаа нь өөр. Нэг удаа төлж, автомат сунгалтгүй." pose="trophy"/></div>
+      <div className="container-page"><PageHero chip="Үнийн багц" chipIcon="₮" chipBg="#FFB020" title="Өөрт тохирох багцаа сонго" text="Өөрт тохирсон багцийг сонго. Автомат сунгалт байхгүй тул нэг удаа төлөхөд л хангалттай." pose="trophy"/></div>
       {payment && paymentMessages[payment] && <p role="alert" className="container-page mt-6 rounded-[18px] border-2 border-red-100 bg-red-50 px-4 py-3 text-center text-sm text-red-700">{paymentMessages[payment]}</p>}
       <div className="container-page mt-10 grid items-stretch gap-5 lg:grid-cols-3">{plans.map((plan) => <PlanCard key={plan.code} {...plan}/>)}</div>
       <p className="container-page mt-5 text-center text-sm text-[#5B6275]">Төлбөрийг BYL-ийн аюулгүй хуудсаар нэг удаа төлнө. Хугацаа дуусахад автоматаар сунгагдахгүй; эрх идэвхтэй байхад дахин авбал хугацаа нь нэмэгдэнэ. Төлсөн төлбөр буцаагдахгүй. Дэлгэрэнгүйг <Link href="/terms#plans" className="font-semibold text-[#2B4BE8] hover:underline">Үйлчилгээний нөхцөл</Link>-өөс үзнэ үү.</p>

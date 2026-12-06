@@ -5,7 +5,7 @@ import type { Test } from "@/types/exam";
 import { Ezi, ObjectArt } from "@/components/home/redesign/illustrations";
 
 const LEVEL: Record<string, string> = { easy: "Хялбар", medium: "Дунд", hard: "Хүнд", Easy: "Хялбар", Medium: "Дунд", Hard: "Хүнд" };
-const TYPE = { full: "Бүтэн mock", practice: "Хэсгийн сорил", "previous-year": "Өмнөх оны шалгалт" } as const;
+const TYPE = { full: "Бүтэн mock", practice: "Хэсэгчилсэн сорил", "previous-year": "Өмнөх оны шалгалт" } as const;
 const rules = ["Хариулт бүрээс нэг сонголт сонгоно.", "Асуултуудын хооронд чөлөөтэй шилжиж болно.", "Хариултаа тэмдэглэж дараа нь эргэж болно.", "Хугацаа дуусмагц шалгалт автоматаар дуусна."];
 
 export function TestIntro({ test }: { test: Test }) {
