@@ -178,7 +178,7 @@ export function MaterialForm({ examType, initial }: { examType: ExamType; initia
           <Field label="Төрөл"><Select value={testType} onValueChange={(value) => change(setTestType, value as TestType)}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent><SelectItem value="practice">Practice</SelectItem><SelectItem value="full">Full Mock</SelectItem>{examType === "EYESH" && <SelectItem value="previous-year">Previous year</SelectItem>}</SelectContent></Select></Field>
           <Field label="Хугацаа (минут)"><Input type="number" min="1" value={duration} onChange={(event) => change(setDuration, Number(event.target.value))} /></Field>
           <Field label="Төлөв"><Select value={status} onValueChange={(value) => change(setStatus, value as MaterialEditorData["status"])}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent><SelectItem value="draft">Draft</SelectItem><SelectItem value="published">Published</SelectItem>{status === "archived" && <SelectItem value="archived">Archived</SelectItem>}</SelectContent></Select></Field>
-          <Field label="Тайлбар / заавар" className="sm:col-span-2"><Textarea rows={4} value={description} onChange={(event) => change(setDescription, event.target.value)} /></Field>
+          <Field label={examType === "SAT" ? "Онол" : "Тайлбар / заавар"} className="sm:col-span-2"><Textarea rows={4} value={description} onChange={(event) => change(setDescription, event.target.value)} /></Field>
         </CardContent>
       </Card>
       <section>

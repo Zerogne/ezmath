@@ -70,10 +70,7 @@ function Hero() {
     <div className={`${container} relative pb-8 pt-8 lg:pb-12 lg:pt-12 xl:pt-6`}>
       {/* From xl the copy floats over the empty sky in the scene's upper-left; below that it stacks above the scene. */}
       <div className="relative z-10 max-w-[600px] xl:absolute xl:left-[112px] xl:top-8">
-        <p className="inline-flex items-center gap-2 rounded-full border-2 border-[#DDE3FF] bg-white py-1 pl-1 pr-3.5 text-[13px] font-semibold text-[#2B4BE8]" data-rv>
-          <span className="rounded-full bg-[#2B4BE8] px-2.5 py-0.5 text-white">ЭЕШ</span><span className="rounded-full bg-[#F2B740] px-2.5 py-0.5 text-[#0B1030]">SAT</span>Математикийг хашраая
-        </p>
-        <h1 className="rd-display mt-4 text-[32px] leading-[1.1] sm:text-[40px] xl:text-[42px] min-[1440px]:text-[46px]" data-rv style={delay(0.06)}>Өнөөдрөөс ЭЕШ хүртэл оноогоо <Squiggle>алхам алхамаар</Squiggle> өсгө</h1>
+        <h1 className="rd-display text-[32px] leading-[1.1] sm:text-[40px] xl:text-[42px] min-[1440px]:text-[46px]" data-rv style={delay(0.06)}>Өнөөдрөөс ЭЕШ хүртэл оноогоо <Squiggle>алхам алхамаар</Squiggle> өсгө</h1>
         <p className={`mt-4 max-w-[520px] text-base leading-relaxed ${muted}`} data-rv style={delay(0.12)}>ЭЕШ, SAT-д бэлтгэхэд хэрэгтэй бүх зүйл нэг дор. Сүүлийн 20 жилийн ЭЕШ-ийн бодлого, бодит форматтай SAT сорил. Онолын мэдлэгээ ахиулж, шалгалтадаа үр дүнтэйгээр бэлд.</p>
         <div className="mt-6 flex flex-wrap gap-2.5" data-rv style={delay(0.18)}>
           <Link href="/register" className="btn-dark !bg-[#2B4BE8] hover:!bg-[#1E36B8] max-sm:!h-11 max-sm:!px-5 max-sm:!text-[15px]">Үнэгүй эхлэх<ArrowRight size={18}/></Link>
