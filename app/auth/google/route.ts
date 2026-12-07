@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 import { safeNextPath } from "@/lib/auth/safe-next";
+import { authOrigin } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  const origin = url.origin;
+  const origin = authOrigin(request);
+  // The PKCE code verifier cookie is set on the host that starts the flow, so start it on the canonical host:
+  // otherwise the callback lands on a different domain that has no verifier and the code exchange fails.
+  if (url.origin !== origin) return NextResponse.redirect(new URL(`${url.pathname}${url.search}`, origin));
   const requestedNext = url.searchParams.get("next");
   const requestedRole = url.searchParams.get("role");
   if (requestedRole === "teacher") return NextResponse.redirect(new URL("/register", origin));
