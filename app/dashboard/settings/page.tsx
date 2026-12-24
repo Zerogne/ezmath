@@ -8,6 +8,7 @@ import { getStudentContext, type StudentPlan } from "@/lib/data/student-portal";
 import { PLAN_FEATURES } from "@/lib/payments/plans";
 import { PhoneSettings } from "@/components/dashboard/phone-settings";
 import { EXAM_LABELS, GRADE_LABELS, type StudentGoal } from "@/lib/goals";
+import { SAT_ENABLED } from "@/lib/features";
 import { isVerifyMnConfigured } from "@/lib/verify-mn";
 
 export const metadata: Metadata = { title: "Тохиргоо" };
@@ -46,9 +47,9 @@ function date(value: string) { return new Intl.DateTimeFormat("mn-MN", { year: "
 
 function GoalSummary({ goal }: { goal: StudentGoal | null }) {
   const items = goal ? [
-    ["Шалгалт", EXAM_LABELS[goal.targetExam]],
+    ["Шалгалт", SAT_ENABLED ? EXAM_LABELS[goal.targetExam] : EXAM_LABELS.EYESH],
     ...(goal.eyeshGoal ? [["ЭЕШ зорилго", `${goal.eyeshGoal}${goal.eyeshExamYear ? ` · ${goal.eyeshExamYear} он` : ""}`]] : []),
-    ...(goal.satGoal ? [["SAT Math зорилго", `${goal.satGoal}${goal.satExamMonth ? ` · ${goal.satExamMonth.slice(0, 7)}` : ""}`]] : []),
+    ...(SAT_ENABLED && goal.satGoal ? [["SAT Math зорилго", `${goal.satGoal}${goal.satExamMonth ? ` · ${goal.satExamMonth.slice(0, 7)}` : ""}`]] : []),
     ...(goal.grade ? [["Анги", GRADE_LABELS[goal.grade]]] : []),
     ...(goal.weeklyStudyHours ? [["7 хоногт", `~${goal.weeklyStudyHours} цаг`]] : []),
     ...(goal.targetUniversity ? [["Сургууль", goal.targetUniversity]] : []),

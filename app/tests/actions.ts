@@ -1,6 +1,7 @@
 "use server";
 
 import { getQuestions, getTest } from "@/lib/data/mock-tests";
+import { examVisible } from "@/lib/features";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -21,10 +22,10 @@ export async function startTestAttempt(testId: string, startedAt: string): Promi
   if (!user) return { attemptId: null, error: "auth_required" };
   const admin = createAdminClient();
   const [{ data: test }, { data: existing }] = await Promise.all([
-    admin.from("tests").select("id,test_type").eq("id", testId).eq("status", "published").maybeSingle(),
+    admin.from("tests").select("id,test_type,exam_type").eq("id", testId).eq("status", "published").maybeSingle(),
     admin.from("test_attempts").select("id").eq("user_id", user.id).eq("test_id", testId).eq("status", "in_progress").order("started_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
-  if (!test) return { attemptId: null, error: "unavailable" };
+  if (!test || !examVisible(test.exam_type)) return { attemptId: null, error: "unavailable" };
   if (existing) return { attemptId: existing.id };
   if (test.test_type !== "practice") {
     const [{ data: profile }, { data: subscription }] = await Promise.all([
@@ -48,6 +49,7 @@ export async function startTestAttempt(testId: string, startedAt: string): Promi
 
 export async function submitTestAttempt(payload: SubmissionPayload): Promise<SubmissionResult> {
   const test = getTest(payload.testId);
+  if (test && !examVisible(test.examType)) throw new Error("Шалгалт олдсонгүй.");
   const questions = getQuestions(payload.testId);
   if ((!test || !questions.length) && isSupabaseConfigured()) return submitDatabaseAttempt(payload);
   if (!test || !questions.length) throw new Error("Шалгалт олдсонгүй.");
@@ -91,7 +93,7 @@ async function submitDatabaseAttempt(payload: SubmissionPayload): Promise<Submis
     admin.from("tests").select("id, exam_type, duration_minutes, test_type").eq("id", payload.testId).eq("status", "published").single(),
     admin.from("questions").select("id, topic, question_type, response_fields").eq("test_id", payload.testId).order("question_number"),
   ]);
-  if (!test || !questions?.length) throw new Error("Шалгалт олдсонгүй.");
+  if (!test || !questions?.length || !examVisible(test.exam_type)) throw new Error("Шалгалт олдсонгүй.");
   const questionIds = questions.map((question) => question.id);
   const [{ data: choices }, { data: responseAnswers }] = await Promise.all([
     admin.from("answer_choices").select("id, question_id, is_correct").in("question_id", questionIds),

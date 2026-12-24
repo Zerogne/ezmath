@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { SAT_ENABLED } from "@/lib/features";
 import { createClient } from "@/lib/supabase/server";
 import type { StudentGrade, TargetExam } from "@/lib/supabase/database.types";
 import { GOAL_RANGE } from "@/lib/goals";
@@ -27,6 +28,7 @@ const GRADES: StudentGrade[] = ["9", "10", "11", "12", "graduated"];
 function score(value: number | null, exam: "EYESH" | "SAT") { const { min, max } = GOAL_RANGE[exam]; return value !== null && Number.isInteger(value) && value >= min && value <= max ? value : null; }
 
 export async function saveStudentGoals(input: GoalInput): Promise<{ error?: string }> {
+  if (!SAT_ENABLED) input = { ...input, targetExam: "EYESH" };
   if (!["EYESH", "SAT", "BOTH"].includes(input.targetExam)) return { error: "Аль шалгалтад бэлдэж байгаагаа сонгоно уу." };
   const wantsEyesh = input.targetExam !== "SAT";
   const wantsSat = input.targetExam !== "EYESH";

@@ -6,8 +6,9 @@ import { MobileMenu } from "@/components/layout/mobile-menu";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { signOut } from "@/app/auth/actions";
+import { SAT_ENABLED } from "@/lib/features";
 
-const links = [["ЭЕШ", "/tests?exam=EYESH"], ["SAT", "/tests?exam=SAT"], ["Онолын хичээл", "/lesson"], ["Үнэ", "/pricing"]] as const;
+const links = ([["ЭЕШ", "/tests?exam=EYESH"], ["SAT", "/tests?exam=SAT"], ["Онолын хичээл", "/lesson"], ["Үнэ", "/pricing"]] as const).filter(([label]) => SAT_ENABLED || label !== "SAT");
 
 /** Site header shared by the homepage and every public page; `bordered` adds a hairline under it for pages that don't open on a hero. */
 export function Navbar({ bordered = true }: { bordered?: boolean }) {

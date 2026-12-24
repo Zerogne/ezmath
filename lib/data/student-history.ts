@@ -1,4 +1,5 @@
 import "server-only";
+import { examVisible } from "@/lib/features";
 
 import { cache } from "react";
 import { redirect } from "next/navigation";
@@ -50,7 +51,7 @@ export const getStudentHistory = cache(async (): Promise<HistoryAttempt[]> => {
   if (error) throw new Error("Шалгалтын түүхийг ачаалж чадсангүй.");
 
   const previousScore = new Map<string, number>();
-  return (data as HistoryRow[]).map((row) => {
+  return (data as HistoryRow[]).filter((row) => examVisible(row.exam_type)).map((row) => {
     const examType = row.exam_type === "SAT" ? "SAT" : "EYESH";
     const score = Number(row.score);
     const prior = previousScore.get(examType);

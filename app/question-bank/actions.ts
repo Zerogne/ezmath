@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { SAT_ENABLED } from "@/lib/features";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isMissingTable } from "@/lib/data/question-bank";
 import { gradeWritten } from "@/lib/exam/grade-question";
@@ -19,6 +20,7 @@ async function currentUserId() {
 
 /** Loads a question only if it belongs to a published SAT test. */
 async function loadBankQuestion(questionId: string) {
+  if (!SAT_ENABLED) return null;
   const admin = createAdminClient();
   const { data: question } = await admin.from("questions").select("id, test_id, question_type, response_fields, explanation").eq("id", questionId).maybeSingle();
   if (!question) return null;

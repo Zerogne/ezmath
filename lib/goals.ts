@@ -1,4 +1,5 @@
 import type { Test } from "@/types/exam";
+import { SAT_ENABLED } from "@/lib/features";
 import type { StudentGoalFields, StudentGrade, TargetExam } from "@/lib/supabase/database.types";
 
 export type StudentGoal = {
@@ -29,14 +30,16 @@ export function goalFromProfile(row: Partial<StudentGoalFields> | null | undefin
   };
 }
 
+/** While SAT is hidden, every goal counts as ЭЕШ only. */
 export function goalIncludes(goal: StudentGoal | null, exam: "EYESH" | "SAT") {
+  if (!SAT_ENABLED) return goal !== null && exam === "EYESH";
   return goal ? goal.targetExam === "BOTH" || goal.targetExam === exam : false;
 }
 
 /** Primary exam for ordering tests and picking the placement test. "BOTH" leans on ЭЕШ, the larger audience. */
 export function primaryExam(goal: StudentGoal | null): "EYESH" | "SAT" | null {
   if (!goal) return null;
-  return goal.targetExam === "SAT" ? "SAT" : "EYESH";
+  return SAT_ENABLED && goal.targetExam === "SAT" ? "SAT" : "EYESH";
 }
 
 /** Goal score range per exam: ЭЕШ is scored 0–800, the SAT Math section 200–800. */

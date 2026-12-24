@@ -8,21 +8,21 @@ import { ErrorReporter } from "@/components/monitoring/error-reporter";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: "EzMath",
-  title: { default: "EzMath — ЭЕШ ба SAT математикийн бэлтгэл", template: "%s | EzMath" },
+  title: { default: "EzMath — ЭЕШ математикийн бэлтгэл", template: "%s | EzMath" },
   description: SITE_DESCRIPTION,
-  keywords: ["ЭЕШ", "ЭЕШ математик", "ЭЕШ хариу", "ЭЕШ өмнөх оны хувилбар", "ЭЕШ бэлтгэл", "SAT", "SAT Math", "математик", "mock шалгалт", "EzMath"],
+  keywords: ["ЭЕШ", "ЭЕШ математик", "ЭЕШ хариу", "ЭЕШ өмнөх оны хувилбар", "ЭЕШ бэлтгэл", "математик", "mock шалгалт", "EzMath"],
   authors: [{ name: "EzMath" }],
   creator: "EzMath",
   openGraph: {
     type: "website",
     locale: "mn_MN",
     siteName: "EzMath",
-    title: "EzMath — ЭЕШ ба SAT математикийн бэлтгэл",
+    title: "EzMath — ЭЕШ математикийн бэлтгэл",
     description: SITE_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "EzMath — ЭЕШ ба SAT математикийн бэлтгэл",
+    title: "EzMath — ЭЕШ математикийн бэлтгэл",
     description: SITE_DESCRIPTION,
   },
 };

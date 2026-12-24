@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SAT_ENABLED } from "@/lib/features";
 import { ArrowRight, Check, Clock3 } from "lucide-react";
 import type { StudentDashboardData } from "@/lib/data/student-dashboard";
 import { PlanBadge, PortalShell } from "@/components/dashboard/portal-shell";
@@ -26,7 +27,7 @@ export function StudentDashboard({ data }: { data: StudentDashboardData }) {
   const correct = attempts.reduce((sum, item) => sum + item.correct, 0);
   const averageAccuracy = answered ? Math.round(correct / answered * 100) : 0;
   const goalToday = dailyGoal(data.goal?.weeklyStudyHours, data.planCode === "free");
-  const scoreExam = primaryExam(data.goal) ?? "SAT";
+  const scoreExam = primaryExam(data.goal) ?? (SAT_ENABLED ? "SAT" : "EYESH");
   const examAttempts = attempts.filter((item) => item.examType === scoreExam);
   const examAverage = examAttempts.length ? Math.round(examAttempts.reduce((sum, item) => sum + item.score, 0) / examAttempts.length) : 0;
   const scoreChange = examAttempts.length > 1 ? examAttempts.at(-1)!.score - examAttempts.at(-2)!.score : 0;
@@ -60,7 +61,7 @@ export function StudentDashboard({ data }: { data: StudentDashboardData }) {
         <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
           {/* On phones the sidebar stacks below everything, so the goal card is also rendered first in the main column. */}
           <div className="min-w-0 space-y-4"><div className="empty:hidden xl:hidden"><GoalProgress goal={data.goal} attempts={attempts}/></div><NextExam test={nextTest}/><StudyPlanCard today={todayIndex()}/><RecentTests attempts={recent}/><ActivityCard values={weekly}/></div>
-          <div className="min-w-0 space-y-4"><div className="hidden empty:hidden xl:block"><GoalProgress goal={data.goal} attempts={attempts}/></div><LeaderboardCard boards={data.leaderboards}/><WeakTopics attempts={attempts}/>{!data.leaderboards.length && <JoinClassCard/>}{(!data.goal || goalIncludes(data.goal, "SAT")) && <QuestionBankCard/>}</div>
+          <div className="min-w-0 space-y-4"><div className="hidden empty:hidden xl:block"><GoalProgress goal={data.goal} attempts={attempts}/></div><LeaderboardCard boards={data.leaderboards}/><WeakTopics attempts={attempts}/>{!data.leaderboards.length && <JoinClassCard/>}{SAT_ENABLED && (!data.goal || goalIncludes(data.goal, "SAT")) && <QuestionBankCard/>}</div>
         </div>
   </PortalShell>;
 }
@@ -147,7 +148,7 @@ function WeakTopics({ attempts }: { attempts: StudentDashboardData["attempts"] }
     <p className="mt-1.5 text-[13px] text-[#5B6275]">Зөв хариултын хувь хамгийн бага сэдвүүд</p>
     {topics.length ? <div className="mt-1">{topics.map((topic) => <div key={topic.name} className="pt-3.5"><p className="flex justify-between gap-3 text-sm"><span className="truncate font-medium">{topic.name}</span><span className="text-[#5B6275]">{topic.accuracy}%</span></p><div className="mt-[7px] h-2 rounded-full bg-[#EEF0F6]"><i className="block h-full rounded-full bg-[#2B4BE8]" style={{ width: `${topic.accuracy}%` }}/></div></div>)}</div>
       : <p className="mt-4 rounded-xl bg-[#F7F8FC] px-3 py-3 text-[13px] text-[#5B6275]">Сорил өгсний дараа сул сэдвүүд энд харагдана.</p>}
-    <Link href="/tests?exam=SAT#bank" className="mt-5 flex h-11 items-center justify-center rounded-full bg-[#2B4BE8] px-5 text-sm font-semibold text-white hover:bg-[#2440C8]">Эдгээрээр дасгал хийх</Link>
+    <Link href={SAT_ENABLED ? "/tests?exam=SAT#bank" : "/dashboard/exercises"} className="mt-5 flex h-11 items-center justify-center rounded-full bg-[#2B4BE8] px-5 text-sm font-semibold text-white hover:bg-[#2440C8]">Эдгээрээр дасгал хийх</Link>
   </section>;
 }
 

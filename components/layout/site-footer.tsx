@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Logo } from "@/components/layout/logo";
+import { SAT_ENABLED } from "@/lib/features";
 
-const groups = [["Хөтөлбөр", [["ЭЕШ Математик", "/tests?exam=EYESH"], ["SAT Math", "/tests?exam=SAT"], ["SAT бодлогын сан", "/tests?exam=SAT#bank"], ["Онолын хичээл", "/lesson"]]], ["Платформ", [["Шалгалтууд", "/tests"], ["Үнийн багц", "/pricing"]]], ["Бүртгэл", [["Нэвтрэх", "/login"], ["Бүртгүүлэх", "/register"], ["Сурагчийн хэсэг", "/dashboard"], ["Үйлчилгээний нөхцөл", "/terms"], ["Нууцлалын бодлого", "/privacy"]]]] as const;
+const groups = [["Хөтөлбөр", [["ЭЕШ Математик", "/tests?exam=EYESH"], ...(SAT_ENABLED ? [["SAT Math", "/tests?exam=SAT"], ["SAT бодлогын сан", "/tests?exam=SAT#bank"]] as const : []), ["Онолын хичээл", "/lesson"]]], ["Платформ", [["Шалгалтууд", "/tests"], ["Үнийн багц", "/pricing"]]], ["Бүртгэл", [["Нэвтрэх", "/login"], ["Бүртгүүлэх", "/register"], ["Сурагчийн хэсэг", "/dashboard"], ["Үйлчилгээний нөхцөл", "/terms"], ["Нууцлалын бодлого", "/privacy"]]]] as const;
 
 export function SiteFooter() {
   return <footer className="container-page border-t-2 border-[#EEF0F6] pb-10 pt-[72px]">

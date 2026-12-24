@@ -6,4 +6,4 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL
   || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://ezmath-rho.vercel.app")).replace(/\/$/, "");
 
 export const SITE_NAME = "EzMath";
-export const SITE_DESCRIPTION = "ЭЕШ болон SAT-ын математикийн шалгалтад өмнөх оны хувилбар, mock сорил, хичээл, ахицын тайлангаар бэлдэх онлайн платформ.";
+export const SITE_DESCRIPTION = "ЭЕШ-ийн математикийн шалгалтад өмнөх оны хувилбар, mock сорил, хичээл, ахицын тайлангаар бэлдэх онлайн платформ.";

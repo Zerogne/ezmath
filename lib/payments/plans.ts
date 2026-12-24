@@ -20,7 +20,7 @@ export type Plan = {
 
 /** Every paid plan includes all of these. */
 export const PLAN_FEATURES = [
-  "Бүх ЭЕШ ба SAT mock шалгалт",
+  "Бүх ЭЕШ mock шалгалт",
   "Бүх онолын хичээл",
   "Хязгааргүй сэдэвчилсэн дасгал",
   "Шалгалтын дэлгэрэнгүй тайлан",

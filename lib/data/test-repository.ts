@@ -4,6 +4,7 @@ import { createPublicClient } from "@/lib/supabase/public";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getStudentQuestions, getTest, tests as mockTests } from "./mock-tests";
 import type { StudentQuestion, Test } from "@/types/exam";
+import { examVisible } from "@/lib/features";
 
 const TEST_COLUMNS = "id, exam_type, title, subject, year, variant, duration_minutes, difficulty, test_type, instructions";
 function mapTest(row: { id: string; exam_type: "SAT" | "EYESH"; title: string; subject: string; year: number | null; variant: "A" | "B" | "C" | "D" | "E" | null; duration_minutes: number; difficulty: "Easy" | "Medium" | "Hard" | null; test_type: "full" | "practice" | "previous-year"; instructions: string | null }, questionCount = 0): Test { return { id: row.id, title: row.title, description: row.instructions ?? "", examType: row.exam_type, subject: row.subject, year: row.year ?? undefined, variant: row.variant ?? undefined, questionCount, durationMinutes: row.duration_minutes, difficulty: row.difficulty ?? undefined, type: row.test_type }; }
@@ -24,9 +25,14 @@ const listFromDatabase = unstable_cache(async () => {
   return data.map((row) => mapTest(row, counts.get(row.id) ?? 0));
 }, ["published-tests"], { revalidate: 300, tags: ["tests"] });
 
-export async function listPublishedTests() { return isSupabaseConfigured() ? listFromDatabase() : mockTests; }
+export async function listPublishedTests() { return (isSupabaseConfigured() ? await listFromDatabase() : mockTests).filter((test) => examVisible(test.examType)); }
 
 export async function findPublishedTest(testId: string): Promise<Test | undefined> {
+  const test = await findAnyPublishedTest(testId);
+  return test && examVisible(test.examType) ? test : undefined;
+}
+
+async function findAnyPublishedTest(testId: string): Promise<Test | undefined> {
   if (!isSupabaseConfigured()) return getTest(testId);
   const supabase = createPublicClient();
   const [{ data: test }, { count }] = await Promise.all([
@@ -49,6 +55,7 @@ export async function loadStudentQuestions(testId: string): Promise<StudentQuest
 
 /** The admin-chosen placement test for an exam, falling back to the newest published practice set. */
 export async function findPlacementTest(examType: "SAT" | "EYESH"): Promise<Test | undefined> {
+  if (!examVisible(examType)) return undefined;
   if (!isSupabaseConfigured()) return mockTests.find((test) => test.examType === examType && test.type === "practice") ?? mockTests.find((test) => test.examType === examType);
   const supabase = createPublicClient();
   const { data: placement } = await supabase.from("tests").select("id").eq("exam_type", examType).eq("status", "published").eq("is_placement", true).maybeSingle();

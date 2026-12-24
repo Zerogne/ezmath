@@ -38,7 +38,7 @@ const crew: { name: ArtName; x: number; y: number; size: number }[] = [
 ];
 
 const card = "absolute rounded-[22px] border-2 border-[#EEF0F6] bg-white p-4 text-[#0B1030] shadow-[0_24px_50px_-24px_rgba(11,16,48,.35)]";
-const chips: [string, number, number][] = [["∑ n = n(n+1)/2", 40, 120], ["sin 30° = ½", 900, 40], ["SAT 1490", 1300, 110], ["x² − 4x + 3 = 0", 440, 30]];
+const chips: [string, number, number][] = [["∑ n = n(n+1)/2", 40, 120], ["sin 30° = ½", 900, 40], ["ЭЕШ 720", 1300, 110], ["x² − 4x + 3 = 0", 440, 30]];
 
 /** Closing scene built from the product itself: a practice question, the predicted score and the streak,
  *  floating as cards that Эзи's crew stands on. Plain positioned HTML on a 1440×360 stage centred at the

@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-export const alt = "EzMath — ЭЕШ ба SAT математикийн бэлтгэл";
+export const alt = "EzMath — ЭЕШ математикийн бэлтгэл";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -20,7 +20,7 @@ export default async function Image() {
       <img src={eziSrc} width={280} height={280} alt=""/>
       <div style={{ display: "flex", flexDirection: "column" }}>
         <div style={{ fontSize: 96, letterSpacing: -3 }}>EzMath</div>
-        <div style={{ marginTop: 12, fontSize: 42, lineHeight: 1.25, color: "#2B4BE8", maxWidth: 680 }}>ЭЕШ ба SAT математикийн бэлтгэл</div>
+        <div style={{ marginTop: 12, fontSize: 42, lineHeight: 1.25, color: "#2B4BE8", maxWidth: 680 }}>ЭЕШ математикийн бэлтгэл</div>
         <div style={{ marginTop: 28, fontSize: 30, lineHeight: 1.35, color: "#5B6275", maxWidth: 640 }}>Өмнөх оны хувилбар, mock сорил, хичээл, ахицын тайлан</div>
       </div>
     </div>,

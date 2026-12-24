@@ -10,6 +10,7 @@ import { PhoneVerify } from "@/components/auth/phone-verify";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/layout/logo";
 import { Ezi, ObjectArt, type EziPose, type ObjectKind } from "@/components/home/redesign/illustrations";
+import { SAT_ENABLED } from "@/lib/features";
 import { GOAL_RANGE, GRADE_LABELS, type StudentGoal } from "@/lib/goals";
 import type { StudentGrade, TargetExam } from "@/lib/supabase/database.types";
 
@@ -20,7 +21,7 @@ const EXAMS: { value: TargetExam; title: string; text: string; art: ObjectKind; 
   { value: "EYESH", title: "ЭЕШ", text: "Монголын их сургуульд элсэхэд", art: "gradcap", tile: "#E8EEFF" },
   { value: "SAT", title: "SAT", text: "Гадаадын их сургуульд суралцахад", art: "laptop", tile: "#FFF6CC" },
   { value: "BOTH", title: "Хоёуланд нь", text: "ЭЕШ болон SAT-д зэрэг бэлдэж байна", art: "target", tile: "#E9FBF2" },
-];
+].filter((exam) => SAT_ENABLED || exam.value === "EYESH") as { value: TargetExam; title: string; text: string; art: ObjectKind; tile: string }[];
 /** Weekly study time: the stored value is the middle of each range. */
 const HOURS: [value: number, label: string][] = [[2, "1–2 цаг"], [4, "3–4 цаг"], [6, "5–7 цаг"], [10, "8–12 цаг"], [15, "12+ цаг"]];
 const STEP_LABELS: Record<Step, string> = { exam: "Шалгалт", goal: "Зорилго", about: "Тухай", phone: "Утас", done: "Бэлэн" };
@@ -45,7 +46,7 @@ export function OnboardingWizard({ startAt, needsConsent, name, initial, editing
   // the phone) cannot move the student to another step or reshape the step list.
   const [step, setStep] = useState<Step>(startAt);
   const [askPhone] = useState(phoneEnabled && !phoneLinked);
-  const [targetExam, setTargetExam] = useState<TargetExam | null>(initial?.targetExam ?? null);
+  const [targetExam, setTargetExam] = useState<TargetExam | null>(SAT_ENABLED ? initial?.targetExam ?? null : "EYESH");
   const [accepted, setAccepted] = useState(false);
   const [eyeshGoal, setEyeshGoal] = useState(initial?.eyeshGoal ?? 650);
   const [satGoal, setSatGoal] = useState(initial?.satGoal ?? 650);

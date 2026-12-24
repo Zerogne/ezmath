@@ -8,6 +8,7 @@ import { selectPracticeSet, type BankFilters, type BankMode } from "@/lib/data/q
 import { createClient } from "@/lib/supabase/server";
 import { satGroupLabel } from "@/lib/sat/taxonomy";
 import type { Difficulty } from "@/types/exam";
+import { SAT_ENABLED } from "@/lib/features";
 
 export const metadata: Metadata = { title: "SAT бодлогын сан — дасгал", robots: { index: false, follow: false } };
 
@@ -30,6 +31,7 @@ function parseFilters(params: Params): BankFilters {
 }
 
 export default async function QuestionBankPracticePage({ searchParams }: { searchParams: Promise<Params> }) {
+  if (!SAT_ENABLED) redirect("/tests?exam=EYESH");
   const params = await searchParams;
   const filters = parseFilters(params);
   const query = new URLSearchParams({ section: filters.section === "Math" ? "math" : "reading-writing", mode: filters.mode, count: String(filters.count) });
