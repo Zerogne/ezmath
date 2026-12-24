@@ -105,7 +105,7 @@ function DiagnosticMini() {
 function PlanMini() {
   return <div className="h-full rounded-t-[18px] border-2 border-b-0 border-[#0B1030]/[.06] bg-white px-5 pt-2">{planTasks.map(([title, exam, minutes]) => <div key={title} className="border-b-2 border-[#F0F1F6] py-3 last:border-0">
     <p className="flex items-center gap-2.5 text-sm font-medium"><i className="inline-block h-4 w-4 rounded-[5px] border-2 border-[#C9CDDA]"/>{title}</p>
-    <div className="mt-2.5 flex items-center justify-between"><span className={`flex items-center gap-2 text-xs ${muted}`}><span className={`rounded-md px-[7px] py-[3px] text-[11px] font-semibold ${exam === "SAT" ? "bg-[#FFF6CC] text-[#B98400]" : "bg-[#E8EEFF] text-[#2B4BE8]"}`}>{exam}</span><Clock3 size={12}/>{minutes}</span><span className={`rounded-full bg-[#F1F3F8] px-3 py-1 text-xs font-medium ${muted}`}>Эхлэх ›</span></div>
+    <div className="mt-2.5 flex items-center justify-between"><span className={`flex items-center gap-2 text-xs ${muted}`}><span className={`rounded-md px-[7px] py-[3px] text-[11px] font-semibold bg-[#E8EEFF] text-[#2B4BE8]`}>{exam}</span><Clock3 size={12}/>{minutes}</span><span className={`rounded-full bg-[#F1F3F8] px-3 py-1 text-xs font-medium ${muted}`}>Эхлэх ›</span></div>
   </div>)}</div>;
 }
 
