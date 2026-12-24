@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const TEST_ID = "sat-math-01";
+const TEST_ID = "eyesh-math-practice";
 const overlay = (page: Page) => page.getByRole("dialog", { name: /Шалгалт|шалгалт/ });
 
 async function monitored(page: Page) {
