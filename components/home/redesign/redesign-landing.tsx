@@ -17,9 +17,9 @@ const btnOutline = "btn-outline";
 const muted = "text-[#5B6275]";
 
 const steps = [
-  { n: "01", title: "Түвшингээ тогтоо", text: "Ердөө 25 минутын сорил өгөөд л түвшингээ тогтоож, зөвхөн чамд зориулсан тайланг аваарай.", bg: "#E8EEFF" },
+  { n: "01", title: "Түвшнээ тогтоо", text: "Ердөө 25 минутын сорил өгөөд л түвшнээ тогтоож, зөвхөн чамд зориулсан тайланг аваарай.", bg: "#E8EEFF" },
   { n: "02", title: "Хувийн төлөвлөгөө ав", text: "Шалгалтын өдөр, зорьсон оноогоо оруулаад л төлөвлөгөөгөө гаргуулж аваарай.", bg: "#FFF6CC" },
-  { n: "03", title: "Зорилтот оноондоо хүр", text: "Өөрийн сул сэдвийг олж, бодлого, онолын мэдлэгээр түвшингөө ахиулаарай.", bg: "#E9FBF2" },
+  { n: "03", title: "Зорилтот оноондоо хүр", text: "Өөрийн сул сэдвийг олж, бодлого, онолын мэдлэгээр түвшнээ ахиулаарай.", bg: "#E9FBF2" },
 ];
 const focusTopics = [["Функц ба график", 72, BLUE], ["Тригонометр", 58, "#FFB020"], ["Магадлал & статистик", 41, "#FF6FA8"]] as const;
 const planTasks = [["Функц ба график", "ЭЕШ", "30 мин"], ["Тригонометр", "ЭЕШ", "25 мин"], ["Магадлал", "ЭЕШ", "15 мин"]] as const;
@@ -31,15 +31,15 @@ const weekPlan = [
 ];
 const topicChart = [["Алгебр", 86, "#22C55E"], ["Функц", 72, "#22C55E"], ["Тригонометр", 58, "#FFB020"], ["Геометр", 67, "#FFB020"], ["Магадлал", 41, "#FF5A5A"], ["Прогресс", 80, "#22C55E"], ["Лог", 49, "#FF5A5A"]] as const;
 const heat = ["#E8EEFF", "#B9C9FF", "#4C6FFF", "#2B4BE8", "#E8EEFF", "#7F98FF", "#2B4BE8"];
-const moreFeatures: [ObjectKind, string, string][] = [["bulb", "#FFF6CC", "Томъёоны сан"], ["calculator", "#E8EEFF", "Оноо тооцоолуур"], ["pencil", "#FFE4E4", "Алдааны дэвтэр"], ["stopwatch", "#FFF0E6", "Цагтай сорил"], ["gradcap", "#E8EEFF", "Ангийн шалгалт"], ["laptop", "#F1F3F8", "PDF материал"], ["chart", "#FFE4EF", "Ахицын тайлан"], ["notebook", "#EFE6FF", "Онолын хичээл"], ["target", "#FFE4E4", "Зорилтот оноо"], ["flame", "#FFF0E6", "Өдрийн цуврал"], ["protractor", "#EFE6FF", "Геометрийн зураг"], ["scorecard", "#FFF6CC", "Багшийн самбар"]];
+const moreFeatures: [ObjectKind, string, string][] = [["bulb", "#FFF6CC", "Томьёоны сан"], ["calculator", "#E8EEFF", "Оноо тооцоолуур"], ["pencil", "#FFE4E4", "Алдааны дэвтэр"], ["stopwatch", "#FFF0E6", "Цагтай сорил"], ["gradcap", "#E8EEFF", "Ангийн шалгалт"], ["laptop", "#F1F3F8", "PDF материал"], ["chart", "#FFE4EF", "Ахицын тайлан"], ["notebook", "#EFE6FF", "Онолын хичээл"], ["target", "#FFE4E4", "Зорилтот оноо"], ["flame", "#FFF0E6", "Өдрийн цуврал"], ["protractor", "#EFE6FF", "Геометрийн зураг"], ["scorecard", "#FFF6CC", "Багшийн самбар"]];
 const solutionSteps: [string, ReactNode][] = [
-  ["Томъёогоо сонго", <>S<sub>n</sub> = n(2a<sub>1</sub> + (n−1)d) / 2</>],
+  ["Томьёогоо сонго", <>S<sub>n</sub> = n(2a<sub>1</sub> + (n−1)d) / 2</>],
   ["Утгаа орлуул", <>2a<sub>1</sub> + 9d = 6 + 36 = 42</>],
   ["Нийлбэрээ ол", <>S<sub>10</sub> = 10 · 42 / 2 = <b>210</b></>],
 ];
 const faqs: [string, string][] = [
   ["Багцууд юугаараа ялгаатай вэ?", "7 хоног, 1 сар, 3 сарын багц бүгд ижил боломжтой: бүх mock шалгалт, хичээл, хязгааргүй дасгал, дэлгэрэнгүй тайлан, AI дүн шинжилгээ болон 7 хоног бүрийн AI төлөвлөгөө. Бүртгүүлээд нэг бүтэн сорил, өдөрт 10 дасгал, сэдэв бүрийн эхний хичээлээр туршиж үзэх боломжтой."],
-  ["ЭЕШ-ийн аль онуудын бодлого багтсан бэ?", "2006 оноос хойшхи ЭЕШ-ийн математикийн хувилбарууд багтсан бөгөөд шинэ онуудыг тогтмол нэмж байна."],
+  ["ЭЕШ-ийн аль онуудын бодлого багтсан бэ?", "2006 оноос хойших ЭЕШ-ийн математикийн хувилбарууд багтсан бөгөөд шинэ онуудыг тогтмол нэмж байна."],
   ["Сургууль, багш нар хэрхэн ашиглах вэ?", "Багш сургуулийн кодоор бүртгүүлж анги үүсгэнэ, сурагчдаа ангийн кодоор урина. Ангийн шалгалт өгч, сурагч бүрийн ахицыг нэг дороос хянана."],
   ["Гар утсан дээр ажилладаг уу?", "Тийм. EzMath утас, таблет, компьютер дээр хөтчөөр шууд ажиллана — апп суулгах шаардлагагүй."],
   ["Төлбөрөө хэрхэн төлөх вэ?", "Үнийн багц хуудаснаас багцаа сонгоод BYL-ийн аюулгүй хуудсаар нэг удаа төлнө. Автоматаар сунгагдахгүй."],
@@ -69,8 +69,8 @@ function Hero() {
     <div className={`${container} relative pb-8 pt-8 lg:pb-12 lg:pt-12 xl:pt-6`}>
       {/* From xl the copy floats over the empty sky in the scene's upper-left; below that it stacks above the scene. */}
       <div className="relative z-10 max-w-[600px] xl:absolute xl:left-[112px] xl:top-8">
-        <h1 className="rd-display text-[32px] leading-[1.1] sm:text-[40px] xl:text-[42px] min-[1440px]:text-[46px]" data-rv style={delay(0.06)}>Өнөөдрөөс ЭЕШ хүртэл оноогоо <Squiggle>алхам алхамаар</Squiggle> өсгө</h1>
-        <p className={`mt-4 max-w-[520px] text-base leading-relaxed ${muted}`} data-rv style={delay(0.12)}>ЭЕШ-д бэлтгэхэд хэрэгтэй бүх зүйл нэг дор. Сүүлийн 20 жилийн ЭЕШ-ийн бодлого, бодит форматтай сорил. Онолын мэдлэгээ ахиулж, шалгалтадаа үр дүнтэйгээр бэлд.</p>
+        <h1 className="rd-display text-[32px] leading-[1.1] sm:text-[40px] xl:text-[42px] min-[1440px]:text-[46px]" data-rv style={delay(0.06)}>Өнөөдрөөс ЭЕШ хүртэл оноогоо <Squiggle>алхам алхмаар</Squiggle> өсгө</h1>
+        <p className={`mt-4 max-w-[520px] text-base leading-relaxed ${muted}`} data-rv style={delay(0.12)}>ЭЕШ-д бэлтгэхэд хэрэгтэй бүх зүйл нэг дор. Сүүлийн 20 жилийн ЭЕШ-ийн бодлого, бодит форматтай сорил. Онолын мэдлэгээ ахиулж, шалгалтдаа үр дүнтэйгээр бэлд.</p>
         <div className="mt-6 flex flex-wrap gap-2.5" data-rv style={delay(0.18)}>
           <Link href="/register" className="btn-dark !bg-[#2B4BE8] hover:!bg-[#1E36B8] max-sm:!h-11 max-sm:!px-5 max-sm:!text-[15px]">Үнэгүй эхлэх<ArrowRight size={18}/></Link>
         </div>
@@ -150,12 +150,12 @@ const panel = "rounded-[18px] border-2 border-[#EEF0F6] bg-white p-[22px]";
 
 function FeatureQuestionBank() {
   return <section className={`${container} pt-24 lg:pt-[120px]`}>
-    <FeatureHead chip="Бодлогын сан" chipBg={BLUE} chipIcon="∑" title={<>Нэг бодлогыг олон цаг боддог<br/>үе ард өнгөрсөн</>} text="Сүүлийн 20 жилийн ЭЕШ-ийн бүх бодлого, алхам алхамаар тайлбарласан хариултуудын сан."/>
+    <FeatureHead chip="Бодлогын сан" chipBg={BLUE} chipIcon="∑" title={<>Нэг бодлогыг олон цаг боддог<br/>үе ард өнгөрсөн</>} text="Сүүлийн 20 жилийн ЭЕШ-ийн бүх бодлого, алхам алхмаар тайлбарласан хариултуудын сан."/>
     <Mock peek={<Peek pose="point"/>} tile={["notebook", "#E8EEFF"]} tilePos={{ left: -34, top: -40, rotate: "-9deg" }}>
       <div className="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
         <div className={panel}>
           <div className="flex items-center justify-between text-[13px]"><span className="flex items-center gap-2.5"><span className="rounded-md bg-[#E8EEFF] px-[7px] py-[3px] text-[11px] font-semibold text-[#2B4BE8]">ЭЕШ 2019 · B хувилбар</span><span className={muted}>Бодлого 21</span></span><span className={`font-medium ${muted}`}>⏱ 01:42</span></div>
-          <p className="rd-serif mt-[22px] text-lg leading-[1.7]">Арифметик прогрессийн эхний гишүүн a<sub>1</sub> = 3, ялгавар d = 4 бол <span className="rounded bg-[#FFF1A8] px-[3px]">эхний 10 гишүүний нийлбэр</span> S<sub>10</sub>-ийг ол.</p>
+          <p className="rd-serif mt-[22px] text-lg leading-[1.7]">Арифметик прогрессын эхний гишүүн a<sub>1</sub> = 3, ялгавар d = 4 бол <span className="rounded bg-[#FFF1A8] px-[3px]">эхний 10 гишүүний нийлбэр</span> S<sub>10</sub>-ийг ол.</p>
           <div className="mt-[22px] grid grid-cols-2 gap-2.5">{[["A", "180"], ["B", "200"], ["C", "210"], ["D", "230"]].map(([letter, value]) => { const ok = letter === "C"; return <div key={letter} className={`rd-serif flex items-center gap-3 rounded-xl border-2 px-3 py-[9px] text-[15px] ${ok ? "border-[#22C55E] bg-[#F0FDF4]" : "border-[#E4E7F0]"}`}><span className={`inline-flex h-6 w-6 items-center justify-center rounded-full border-2 font-sans text-[11px] font-semibold ${ok ? "border-[#22C55E] bg-[#22C55E] text-white" : "border-[#0B1030]"}`}>{ok ? <Check size={14} strokeWidth={3}/> : letter}</span>{value}</div>; })}</div>
           <div className="mt-[22px] flex items-center justify-between border-t-2 border-[#F0F1F6] pt-4"><span className={`text-[13px] ${muted}`}>21 / 36</span><span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B1030] px-4 py-2.5 text-[13px] font-semibold text-white">Дараагийн бодлого <ArrowRight size={14}/></span></div>
         </div>
@@ -227,7 +227,7 @@ function ClosingCta() {
     <Cloud className="rd-cloud" style={{ left: "78%", top: 40, width: 300, opacity: 0.9 }}/>
     <Cloud className="rd-cloud" style={{ left: "57%", top: 180, width: 180, opacity: 0.6 }}/>
     <div className={`${container} relative z-[2] text-center`}>
-      <h2 className="rd-display text-[34px] leading-[1.1] sm:text-5xl lg:text-[56px]" data-rv>Маргааш гэж хойшлуулалгүй<br/><Squiggle>яг одооноос</Squiggle> эхэл.</h2>
+      <h2 className="rd-display text-[34px] leading-[1.1] sm:text-5xl lg:text-[56px]" data-rv>Маргааш гэж хойшлуулалгүй<br/><Squiggle>яг одоогоос</Squiggle> эхэл.</h2>
       <p className={`mt-[18px] text-lg lg:text-[19px] ${muted}`} data-rv style={delay(0.08)}>25 минутын сорил өгөөд өөртөө тохирсон төлөвлөгөөгөө аваарай.</p>
       <div className="mt-[30px] flex flex-wrap justify-center gap-2.5" data-rv style={delay(0.16)}><Link href="/tests" className={btnDark}>Үнэгүй сорил өгөх</Link><Link href="/pricing" className={btnOutline}>Үнийн багц харах</Link></div>
     </div>

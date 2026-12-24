@@ -83,7 +83,7 @@ export function CourseOverview({ progress, course }: { progress: LessonProgress[
       <div className="container-page pt-5">
         <div className="flex items-center gap-4 rounded-[20px] border-2 border-dashed border-[#E3E6EF] bg-[#F8F9FC] px-6 py-4">
           <Ezi pose="sleep" size={56} className="shrink-0"/>
-          <div><p className="text-[15px] font-semibold">Шинэ модулиуд удахгүй нэмэгдэнэ</p><p className={`mt-0.5 text-[13px] ${muted}`}>Агуулга нэмэгдэх бүрт энд автоматаар гарч ирнэ.</p></div>
+          <div><p className="text-[15px] font-semibold">Шинэ модулиуд удахгүй нэмэгдэнэ</p><p className={`mt-0.5 text-[13px] ${muted}`}>Агуулга нэмэгдэх бүрд энд автоматаар гарч ирнэ.</p></div>
         </div>
       </div>
     </div>

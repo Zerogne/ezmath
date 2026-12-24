@@ -277,7 +277,7 @@ async function extractAndUploadImages(request: Request, file: File, raw: Record<
   form.set("upload_prefix", randomUUID());
   const response = await fetch(new URL("/api/pdf_extract", request.url), { method: "POST", headers: { "x-extractor-secret": secret }, body: form, signal: AbortSignal.timeout(60_000) });
   const body = await response.json().catch(() => ({})) as { assets?: Record<string, string>; detail?: string };
-  if (!response.ok) throw new Error(body.detail ?? "PDF зургийг Python extractor-аар задлаж чадсангүй.");
+  if (!response.ok) throw new Error(body.detail ?? "PDF зургийг Python extractor-аар задалж чадсангүй.");
   return body.assets ?? {};
 }
 

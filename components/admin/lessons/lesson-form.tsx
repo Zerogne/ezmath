@@ -66,7 +66,7 @@ export function LessonForm({ initial, moduleGroups, lockedModule }: { initial?: 
           <Field label="Хугацаа (минут)"><Input name="durationMinutes" type="number" required min={1} max={300} defaultValue={initial?.durationMinutes ?? 15}/></Field>
           {initial && <Field label="Дараалал"><Input name="sortOrder" type="number" min={0} max={10000} defaultValue={initial.sortOrder}/></Field>}
           <Field label="Товч тайлбар" className="sm:col-span-2"><Textarea name="summary" required minLength={10} maxLength={1000} rows={4} defaultValue={initial?.summary} placeholder="Сурагч энэ хичээлээс юу ойлгох вэ?"/></Field>
-          <Field label="Суралцах зорилгууд — мөр бүрт нэг" className="sm:col-span-2"><Textarea name="objectives" required rows={4} defaultValue={initial?.objectives.join("\n")} placeholder={"Үндсэн ойлголтыг тайлбарлах\nЖишээн дээр хэрэглэх"}/></Field>
+          <Field label="Суралцах зорилгууд — мөр бүрд нэг" className="sm:col-span-2"><Textarea name="objectives" required rows={4} defaultValue={initial?.objectives.join("\n")} placeholder={"Үндсэн ойлголтыг тайлбарлах\nЖишээн дээр хэрэглэх"}/></Field>
         </CardContent>
       </Card>
       <div className="flex items-center justify-between"><h2 className="font-bold">Агуулгын хэсгүүд</h2><Button type="button" size="sm" variant="secondary" onClick={addSection} disabled={sections.length >= 10}><Plus size={15}/>Хэсэг нэмэх</Button></div>

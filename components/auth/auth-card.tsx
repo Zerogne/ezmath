@@ -19,7 +19,7 @@ export function AuthCard({ mode, nextPath, reason, schools = [] }: { mode: "logi
 /** Desktop-only side panel in the homepage's closing-scene style: Эзи standing on a predicted-score card. */
 function AuthArt({ registering }: { registering: boolean }) {
   return <aside aria-hidden className="relative hidden flex-col items-center justify-center overflow-hidden bg-[linear-gradient(180deg,#E8EEFF_0%,#D4E7FF_60%,#C3F0E2_100%)] px-12 lg:flex">
-    <p className="max-w-md text-center font-display text-[34px] font-medium leading-[1.1] tracking-[-0.03em]">{registering ? "Эхний сорилоо өгөөд түвшингээ мэд" : "Өчигдрийнхөөсөө нэг алхам урагш"}</p>
+    <p className="max-w-md text-center font-display text-[34px] font-medium leading-[1.1] tracking-[-0.03em]">{registering ? "Эхний сорилоо өгөөд түвшнээ мэд" : "Өчигдрийнхөөсөө нэг алхам урагш"}</p>
     <div className="relative mt-10">
       <span className="absolute -left-44 top-8 whitespace-nowrap rounded-full bg-white/80 px-3.5 py-1.5 text-[13px] font-semibold text-[#2B4BE8]">sin 30° = ½</span>
       <span className="absolute -right-48 top-24 whitespace-nowrap rounded-full bg-white/80 px-3.5 py-1.5 text-[13px] font-semibold text-[#2B4BE8]">x² − 4x + 3 = 0</span>

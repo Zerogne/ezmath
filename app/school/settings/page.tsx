@@ -28,7 +28,7 @@ export default async function SchoolSettingsPage() {
       </section>
       <section id="password" className="scroll-mt-24 rounded-[22px] border-2 border-[#EEF0F6] bg-white p-5 sm:p-6">
         <h2 className="font-semibold">Нууц үг солих</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Солисны дараа шинэ нууц үгээрээ нэвтэрнэ. Энэ төхөөрөмж дээрх нэвтрэлт хэвээр үлдэнэ.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Сольсны дараа шинэ нууц үгээрээ нэвтэрнэ. Энэ төхөөрөмж дээрх нэвтрэлт хэвээр үлдэнэ.</p>
         {temporary && <p className="mt-4 flex gap-2 rounded-[16px] border-2 border-[#EEF0F6] border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><AlertTriangle size={17} className="mt-0.5 shrink-0"/>Та системээс өгсөн түр нууц үгээр нэвтэрсэн байна. Аюулгүй байдлын үүднээс өөрийн нууц үгээ тохируулна уу.</p>}
         <div className="mt-5"><ChangePasswordForm/></div>
       </section>

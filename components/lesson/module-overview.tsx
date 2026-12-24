@@ -58,7 +58,7 @@ export function ModuleOverview({ progress, course, main }: { progress: LessonPro
         <div className="mt-5"><PracticeBlock practice={main.practice}/></div>
       </div>}
       {main.submodules.length ? <div className="grid gap-5 lg:grid-cols-2">{main.submodules.map((sub, index) => <div key={sub.id} id={sub.id} className="scroll-mt-24"><SubmoduleCard sub={sub} index={index} ctx={ctx}/></div>)}</div>
-        : <div className="flex flex-col items-center rounded-[22px] border-2 border-dashed border-[#E3E6EF] bg-[#F8F9FC] px-6 py-12 text-center"><Ezi pose="sleep" size={110}/><p className="mt-3 text-lg font-medium">Энэ модулийн агуулга удахгүй нэмэгдэнэ</p><p className={`mt-1 text-sm ${muted}`}>Агуулга нэмэгдэх бүрт энд автоматаар гарч ирнэ.</p></div>}
+        : <div className="flex flex-col items-center rounded-[22px] border-2 border-dashed border-[#E3E6EF] bg-[#F8F9FC] px-6 py-12 text-center"><Ezi pose="sleep" size={110}/><p className="mt-3 text-lg font-medium">Энэ модулийн агуулга удахгүй нэмэгдэнэ</p><p className={`mt-1 text-sm ${muted}`}>Агуулга нэмэгдэх бүрд энд автоматаар гарч ирнэ.</p></div>}
 
       {course.modules.length > 1 && <div className="mt-14">
         <h2 className="text-[28px] font-medium tracking-[-0.03em]">Бусад модуль</h2>

@@ -23,7 +23,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
   return <>
     <Navbar/>
     <main className="py-12 sm:py-16">
-      <div className="container-page"><PageHero chip="Үнийн багц" chipIcon="₮" chipBg="#FFB020" title="Өөрт тохирох багцаа сонго" text="Өөрт тохирсон багцийг сонго. Автомат сунгалт байхгүй тул нэг удаа төлөхөд л хангалттай." pose="trophy"/></div>
+      <div className="container-page"><PageHero chip="Үнийн багц" chipIcon="₮" chipBg="#FFB020" title="Өөрт тохирох багцаа сонго" text="Өөрт тохирсон багцаа сонго. Автомат сунгалт байхгүй тул нэг удаа төлөхөд л хангалттай." pose="trophy"/></div>
       {payment && paymentMessages[payment] && <p role="alert" className="container-page mt-6 rounded-[18px] border-2 border-red-100 bg-red-50 px-4 py-3 text-center text-sm text-red-700">{paymentMessages[payment]}</p>}
       <div className="container-page mt-10 grid items-stretch gap-5 lg:grid-cols-3">{plans.map((plan) => <PlanCard key={plan.code} {...plan}/>)}</div>
       <p className="container-page mt-5 text-center text-sm text-[#5B6275]">Төлбөрийг BYL-ийн аюулгүй хуудсаар нэг удаа төлнө. Хугацаа дуусахад автоматаар сунгагдахгүй; эрх идэвхтэй байхад дахин авбал хугацаа нь нэмэгдэнэ. Төлсөн төлбөр буцаагдахгүй. Дэлгэрэнгүйг <Link href="/terms#plans" className="font-semibold text-[#2B4BE8] hover:underline">Үйлчилгээний нөхцөл</Link>-өөс үзнэ үү.</p>
@@ -52,7 +52,7 @@ function PlanCard({ code, name, priceLabel, periodLabel, cta, featured = false }
 
 function Features() {
   return <section className="container-page pt-24">
-    <h2 className="text-center text-[34px] font-medium leading-tight tracking-[-0.03em] sm:text-[44px]">Багц бүрт багтах зүйлс</h2>
+    <h2 className="text-center text-[34px] font-medium leading-tight tracking-[-0.03em] sm:text-[44px]">Багц бүрд багтах зүйлс</h2>
     <ul className="mx-auto mt-10 grid max-w-[880px] gap-3 sm:grid-cols-2">{PLAN_FEATURES.map((item) => <li key={item} className="flex items-center gap-3 rounded-[20px] border-2 border-[#EEF0F6] bg-white px-5 py-4 text-[15px] font-medium"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#E8EEFF] text-[#2B4BE8]"><Check size={15} strokeWidth={3}/></span>{item}</li>)}</ul>
   </section>;
 }
@@ -75,7 +75,7 @@ const faqs = [
   ["Багцууд юугаараа ялгаатай вэ?", "Бүх багц яг ижил боломжтой: бүх mock шалгалт, хичээл, хязгааргүй дасгал, дэлгэрэнгүй тайлан, AI дүн шинжилгээ болон 7 хоног бүрийн AI төлөвлөгөө. Зөвхөн эрхийн хугацаа нь өөр."],
   ["Автоматаар сунгагдах уу?", "Үгүй. Нэг удаа төлж, сонгосон хугацаандаа эрх эдэлнэ. Хугацаа дуусахад картаас мөнгө татахгүй."],
   ["Эрх идэвхтэй байхад дахин авбал яах вэ?", "Шинэ хугацаа одоогийн эрхийн дуусах өдрөөс эхэлж нэмэгдэнэ — төлсөн өдөр тань алдагдахгүй."],
-  ["Төлбөрөө буцааж авч болох уу?", "Үгүй. Багц төлбөр баталгаажмагц шууд нээгддэг тул төлсөн төлбөрийг буцаан олгохгүй. Төлсөн ч эрх нээгдээгүй бол бидэнд мэдэгдээрэй — шалгаад нээж өгнө."],
+  ["Төлбөрөө буцааж авч болох уу?", "Үгүй. Багц нь төлбөр баталгаажмагц шууд нээгддэг тул төлсөн төлбөрийг буцаан олгохгүй. Төлсөн ч эрх нээгдээгүй бол бидэнд мэдэгдээрэй — шалгаад нээж өгнө."],
   ["Төлсний дараа эрх хэзээ нээгдэх вэ?", "Төлбөрийн хуудас BYL дээр нээгдэнэ. Төлбөр баталгаажмагц багцын эрх таны бүртгэлд автоматаар нээгдэнэ."],
 ];
 

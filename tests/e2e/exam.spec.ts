@@ -29,13 +29,13 @@ test("a student outside any school or class starts without fullscreen or monitor
 test("a school/class student enters fullscreen, can pause by leaving it, and resume", async ({ page }) => {
   await monitored(page);
   await page.goto(`/tests/${TEST_ID}/take`);
-  await page.getByRole("button", { name: "Full screen эхлэх" }).click();
+  await page.getByRole("button", { name: "Бүтэн дэлгэцээр эхлэх" }).click();
   await expect(overlay(page)).toBeHidden();
   expect(await page.evaluate(() => Boolean(document.fullscreenElement))).toBe(true);
 
   await page.evaluate(() => document.exitFullscreen());
   await expect(overlay(page)).toContainText("Шалгалт түр зогслоо");
-  await page.getByRole("button", { name: "Full screen үргэлжлүүлэх" }).click();
+  await page.getByRole("button", { name: "Бүтэн дэлгэцээр үргэлжлүүлэх" }).click();
   await expect(overlay(page)).toBeHidden();
   await answerAndFinish(page);
 });
@@ -46,7 +46,7 @@ test("the exam still starts when the browser refuses fullscreen", async ({ page 
     Element.prototype.requestFullscreen = () => Promise.reject(new TypeError("Permissions check failed"));
   });
   await page.goto(`/tests/${TEST_ID}/take`);
-  await page.getByRole("button", { name: "Full screen эхлэх" }).click();
+  await page.getByRole("button", { name: "Бүтэн дэлгэцээр эхлэх" }).click();
   await expect(overlay(page)).toBeHidden();
   await answerAndFinish(page);
 });

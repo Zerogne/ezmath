@@ -30,7 +30,7 @@ export function ChangePasswordForm() {
     <ul className="grid gap-1.5 text-xs">{rules.map((rule) => <li key={rule.label} className={`flex items-center gap-2 ${rule.ok ? "text-emerald-700" : "text-muted-foreground"}`}><span className={`grid h-4 w-4 place-items-center rounded-full ${rule.ok ? "bg-emerald-100" : "bg-muted"}`}>{rule.ok && <Check size={11}/>}</span>{rule.label}</li>)}</ul>
     {state.error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{state.error}</p>}
     {state.success && <p role="status" className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{state.success}</p>}
-    <Button type="submit" loading={pending} disabled={!rules.every((rule) => rule.ok)}><KeyRound size={16}/>{pending ? "Солиж байна…" : "Нууц үг солих"}</Button>
+    <Button type="submit" loading={pending} disabled={!rules.every((rule) => rule.ok)}><KeyRound size={16}/>{pending ? "Сольж байна…" : "Нууц үг солих"}</Button>
   </form>;
 }
 

@@ -203,7 +203,7 @@ function FormatGuide({ examType }: { examType: ExamType }) {
         <li><C>{String.raw`\begin{tikzpicture}…\end{tikzpicture}`}</C> (TikZ, pgfplots <C>axis</C>) автоматаар зурагдаж асуултын зураг болно. <C>{String.raw`\choice`}</C> дотор бичвэл сонголт өөрөө график болно.</li>
         <li><C>{String.raw`\usetikzlibrary`}</C>, <C>{String.raw`\pgfplotsset`}</C>, <C>{String.raw`\tikzset`}</C> бүх зурагт хэрэглэгдэнэ; <C>compat=1.18</C> гэх мэтийг автоматаар тааруулна. TikZ алдаатай бол тухайн асуулт дээр шалтгааныг харуулна.</li>
         <li>Файл: <C>{String.raw`\includegraphics{graph.png}`}</C> + “Зураг” товчоор файлаа хавсаргана (нэрээр таарна; PNG, JPG, WebP, SVG, 10MB хүртэл). <C>https://</C> холбоос шууд ажиллана.</li>
-        <li>Асуулт, сонголт бүрт нэг зураг — олон байвал эхнийхийг авна.</li>
+        <li>Асуулт, сонголт бүрд нэг зураг — олон байвал эхнийхийг авна.</li>
       </GuideSection>
       <GuideSection title="Нэмэлт ба хязгаарлалт">
         {sat ? <li><C>{String.raw`\topic{Linear functions}`}</C> — SAT-ийн албан ёсны ур чадварын нэр; бодлогын сан үүгээр шүүнэ. “Systems of equations” гэх мэт түгээмэл нэрийг автоматаар хөрвүүлнэ, танигдаагүй бол “Ангилаагүй”.</li>

@@ -6,7 +6,7 @@ import { Ezi, ObjectArt } from "@/components/home/redesign/illustrations";
 
 const LEVEL: Record<string, string> = { easy: "Хялбар", medium: "Дунд", hard: "Хүнд", Easy: "Хялбар", Medium: "Дунд", Hard: "Хүнд" };
 const TYPE = { full: "Бүтэн mock", practice: "Хэсэгчилсэн сорил", "previous-year": "Өмнөх оны шалгалт" } as const;
-const rules = ["Хариулт бүрээс нэг сонголт сонгоно.", "Асуултуудын хооронд чөлөөтэй шилжиж болно.", "Хариултаа тэмдэглэж дараа нь эргэж болно.", "Хугацаа дуусмагц шалгалт автоматаар дуусна."];
+const rules = ["Асуулт бүрд нэг хариулт сонгоно.", "Асуултуудын хооронд чөлөөтэй шилжиж болно.", "Асуултаа тэмдэглээд дараа нь эргэж ирж болно.", "Хугацаа дуусмагц шалгалт автоматаар дуусна."];
 
 export function TestIntro({ test }: { test: Test }) {
   const sat = test.examType === "SAT";
@@ -34,7 +34,7 @@ export function TestIntro({ test }: { test: Test }) {
           <div className="relative pt-[70px]"><Ezi pose="laptop" size={110} className="absolute right-6 top-0"/><div className="rounded-[26px] bg-[#0B1030] p-7 text-white">
             <p className="text-[13px] font-medium text-[#AEB4CC]">Бэлэн үү?</p>
             <p className="mt-1 font-display text-[26px] font-medium leading-tight tracking-[-0.03em]">{formatDuration(test.durationMinutes)} · {test.questionCount} асуулт</p>
-            <p className="mt-2 max-w-[220px] text-sm leading-6 text-[#AEB4CC]">Таймер “Шалгалт эхлэх” дарсны дараа ажиллана.</p>
+            <p className="mt-2 max-w-[220px] text-sm leading-6 text-[#AEB4CC]">“Шалгалт эхлэх” товчийг дарсны дараа цаг гүйж эхэлнэ.</p>
             <Link href={`/tests/${test.id}/take`} className="mt-6 flex h-[52px] items-center justify-center gap-2 rounded-full bg-white text-[17px] font-medium text-[#0B1030] transition hover:bg-[#EEF1FF]">Шалгалт эхлэх<ArrowRight size={17}/></Link>
           </div></div>
           <div className="flex items-center gap-4 rounded-[22px] border-2 border-[#EEF0F6] bg-white p-5">
