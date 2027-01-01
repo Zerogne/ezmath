@@ -45,6 +45,7 @@ export type Database = {
       profiles: Table<Profile, { id: string; full_name?: string | null; avatar_url?: string | null; role?: "student" | "teacher" | "school_admin" | "admin"; school_id?: string | null; teacher_status?: TeacherVerificationStatus | null } & Partial<StudentGoalFields> & { phone?: string | null; phone_verified_at?: string | null }>;
       ai_attempt_analyses: Table<AiAttemptAnalysisRow, Pick<AiAttemptAnalysisRow, "attempt_id" | "user_id" | "status"> & Partial<AiAttemptAnalysisRow>>;
       ai_study_plans: Table<AiStudyPlanRow, Pick<AiStudyPlanRow, "user_id" | "week_start" | "status"> & Partial<AiStudyPlanRow>>;
+      ai_weekly_usage: Table<{ user_id: string; week_start: string; tokens: number; updated_at: string }, { user_id: string; week_start: string; tokens?: number; updated_at?: string }>;
       phone_verifications: Table<PhoneVerificationRow, Pick<PhoneVerificationRow, "provider_session_id" | "purpose" | "user_id" | "phone" | "code" | "expires_at"> & Partial<PhoneVerificationRow>>;
       schools: Table<SchoolRow, Pick<SchoolRow, "name" | "slug"> & Partial<SchoolRow>>;
       classrooms: Table<ClassroomRow, Pick<ClassroomRow, "teacher_id" | "school_id" | "name" | "code"> & Partial<ClassroomRow>>;
@@ -84,6 +85,10 @@ export type Database = {
       weekly_leaderboard: {
         Args: { p_scope: "class" | "school"; p_classroom_id?: string | null };
         Returns: { student_id: string; full_name: string; avatar_url: string | null; problems: number; correct: number; streak: number; rank: number; is_me: boolean }[];
+      };
+      add_ai_tokens: {
+        Args: { p_user_id: string; p_week_start: string; p_tokens: number };
+        Returns: undefined;
       };
       consume_rate_limit: {
         Args: { p_key: string; p_limit: number; p_window_seconds: number };

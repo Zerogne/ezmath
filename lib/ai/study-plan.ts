@@ -3,6 +3,7 @@ import { ulaanbaatarWeekday, ulaanbaatarWeekStart } from "@/lib/ulaanbaatar-time
 import { z } from "zod";
 import { aiErrorMessage, AI_MODEL, generateStructured, isAiConfigured } from "@/lib/ai/claude";
 import { shouldClaim } from "@/lib/ai/claim";
+import { aiLimitReached, recordAiTokens } from "@/lib/ai/usage";
 import { AttemptAnalysisSchema } from "@/lib/ai/attempt-analysis";
 import { examVisible, SAT_ENABLED } from "@/lib/features";
 import { daysUntil, examDate, goalFromProfile, goalIncludes, GOAL_COLUMNS, GRADE_LABELS } from "@/lib/goals";
@@ -32,6 +33,8 @@ export type StudyPlan = z.infer<typeof StudyPlanSchema>;
 export type PlanState =
   | { status: "unavailable" }
   | { status: "locked" }
+  /** This week's AI tokens are used up. */
+  | { status: "limited" }
   | { status: "pending" }
   | { status: "failed" }
   | { status: "ready"; plan: StudyPlan; weekStart: string };
@@ -50,7 +53,9 @@ export async function readStudyPlan(userId: string): Promise<PlanState> {
   if (!isAiConfigured()) return { status: "unavailable" };
   if (!await hasPaidAccess(userId)) return { status: "locked" };
   const weekStart = ulaanbaatarWeekStart();
-  const { data: row } = await createAdminClient().from("ai_study_plans").select("status, content").eq("user_id", userId).eq("week_start", weekStart).maybeSingle();
+  const { data: row } = await createAdminClient().from("ai_study_plans").select("status, content, updated_at").eq("user_id", userId).eq("week_start", weekStart).maybeSingle();
+  // Nothing is running for this row, so a new generation would be needed: only if tokens are left this week.
+  if (shouldClaim(row) && await aiLimitReached(userId)) return { status: "limited" };
   if (!row || row.status === "pending") return { status: "pending" };
   if (row.status === "failed") return { status: "failed" };
   const parsed = StudyPlanSchema.safeParse(row.content);
@@ -62,7 +67,7 @@ export async function generateStudyPlan(userId: string) {
   const admin = createAdminClient();
   const weekStart = ulaanbaatarWeekStart();
   const { data: existing } = await admin.from("ai_study_plans").select("status, updated_at").eq("user_id", userId).eq("week_start", weekStart).maybeSingle();
-  if (!shouldClaim(existing)) return;
+  if (!shouldClaim(existing) || await aiLimitReached(userId)) return;
   const now = new Date().toISOString();
   const claim = existing
     ? await admin.from("ai_study_plans").update({ status: "pending", error: null, updated_at: now }).eq("user_id", userId).eq("week_start", weekStart).eq("updated_at", existing.updated_at).select("user_id")
@@ -70,7 +75,7 @@ export async function generateStudyPlan(userId: string) {
   if (claim.error || !claim.data?.length) return;
 
   try {
-    const plan = await generateStructured(StudyPlanSchema, SYSTEM, await buildPrompt(userId));
+    const plan = await generateStructured(StudyPlanSchema, SYSTEM, await buildPrompt(userId), (tokens) => recordAiTokens(userId, tokens));
     // Keep the 7 days in order even if the model repeats or skips one.
     const days = WEEKDAYS.map((day) => plan.days.find((item) => item.day === day) ?? { day, minutes: 0, tasks: [] });
     await admin.from("ai_study_plans").update({ status: "ready", content: { ...plan, days } as unknown as Json, model: AI_MODEL, updated_at: new Date().toISOString() }).eq("user_id", userId).eq("week_start", weekStart);

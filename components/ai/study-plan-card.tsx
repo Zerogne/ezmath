@@ -47,6 +47,11 @@ export function StudyPlanCard({ today }: { today: number }) {
     <Link href="/pricing" className="btn-dark mt-4">Багц сонгох</Link>
   </section>;
 
+  if (state.status === "limited") return <section className={card}>
+    {header}
+    <p className="mt-3 text-sm leading-6 text-[#5B6275]">Энэ 7 хоногийн AI хэрэглээний хязгаарт хүрлээ. Даваа гарагт шинэ төлөвлөгөө гарна.</p>
+  </section>;
+
   if (state.status === "pending") return <section className={card} aria-busy>
     {header}
     <p className="mt-3 flex items-center gap-2 text-sm text-[#5B6275]"><span className="h-2 w-2 animate-pulse rounded-full bg-[#7C4DEB]"/>Таны төлөвлөгөөг бэлдэж байна…</p>

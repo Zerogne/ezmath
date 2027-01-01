@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { aiErrorMessage, AI_MODEL, generateStructured, isAiConfigured } from "@/lib/ai/claude";
 import { shouldClaim } from "@/lib/ai/claim";
+import { aiLimitReached, recordAiTokens } from "@/lib/ai/usage";
 import { examVisible, SAT_ENABLED } from "@/lib/features";
 import { daysUntil, examDate, goalFromProfile, GOAL_COLUMNS } from "@/lib/goals";
 import { reportServerError } from "@/lib/monitoring/server";
@@ -26,6 +27,8 @@ export type AttemptAnalysis = z.infer<typeof AttemptAnalysisSchema>;
 export type AnalysisState =
   | { status: "unavailable" }
   | { status: "locked" }
+  /** This week's AI tokens are used up. */
+  | { status: "limited" }
   | { status: "pending" }
   | { status: "failed" }
   | { status: "ready"; analysis: AttemptAnalysis };
@@ -47,7 +50,9 @@ export async function readAttemptAnalysis(userId: string, attemptId: string): Pr
   const { data: test } = await admin.from("tests").select("test_type, exam_type").eq("id", attempt.test_id).maybeSingle();
   if (!test || !examVisible(test.exam_type) || !isMock(test.test_type) || !isAiConfigured()) return { status: "unavailable" };
   if (!await hasPaidAccess(userId)) return { status: "locked" };
-  const { data: row } = await admin.from("ai_attempt_analyses").select("status, content").eq("attempt_id", attemptId).maybeSingle();
+  const { data: row } = await admin.from("ai_attempt_analyses").select("status, content, updated_at").eq("attempt_id", attemptId).maybeSingle();
+  // Nothing is running for this row, so a new generation would be needed: only if tokens are left this week.
+  if (shouldClaim(row) && await aiLimitReached(userId)) return { status: "limited" };
   if (!row || row.status === "pending") return { status: "pending" };
   if (row.status === "failed") return { status: "failed" };
   const parsed = AttemptAnalysisSchema.safeParse(row.content);
@@ -61,7 +66,7 @@ export async function readAttemptAnalysis(userId: string, attemptId: string): Pr
 export async function generateAttemptAnalysis(userId: string, attemptId: string) {
   const admin = createAdminClient();
   const { data: existing } = await admin.from("ai_attempt_analyses").select("status, updated_at").eq("attempt_id", attemptId).maybeSingle();
-  if (!shouldClaim(existing)) return;
+  if (!shouldClaim(existing) || await aiLimitReached(userId)) return;
   const now = new Date().toISOString();
   const claim = existing
     ? await admin.from("ai_attempt_analyses").update({ status: "pending", error: null, updated_at: now }).eq("attempt_id", attemptId).eq("updated_at", existing.updated_at).select("attempt_id")
@@ -71,7 +76,7 @@ export async function generateAttemptAnalysis(userId: string, attemptId: string)
 
   try {
     const prompt = await buildPrompt(userId, attemptId);
-    const analysis = await generateStructured(AttemptAnalysisSchema, SYSTEM, prompt);
+    const analysis = await generateStructured(AttemptAnalysisSchema, SYSTEM, prompt, (tokens) => recordAiTokens(userId, tokens));
     await admin.from("ai_attempt_analyses").update({ status: "ready", content: analysis as unknown as Json, model: AI_MODEL, updated_at: new Date().toISOString() }).eq("attempt_id", attemptId);
   } catch (error) {
     await admin.from("ai_attempt_analyses").update({ status: "failed", error: aiErrorMessage(error), updated_at: new Date().toISOString() }).eq("attempt_id", attemptId);
