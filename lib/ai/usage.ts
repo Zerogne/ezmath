@@ -5,9 +5,9 @@ import { ulaanbaatarWeekStart } from "@/lib/ulaanbaatar-time";
 
 /**
  * Claude tokens (input + output) one student may use per week, the same on every plan. Resets on Monday,
- * Ulaanbaatar time. An exam report takes about 4,000–5,000 tokens and a weekly plan about 5,000–6,500.
+ * Ulaanbaatar time. An exam report takes up to about 6,500 tokens and so does a weekly plan, so this covers two exams a day.
  */
-export const WEEKLY_AI_TOKENS = 60_000;
+export const WEEKLY_AI_TOKENS = 100_000;
 
 /**
  * True when the student has used up this week's tokens. Checked before a generation starts, so the last one
