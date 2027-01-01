@@ -37,10 +37,10 @@ export type PlanState =
   | { status: "ready"; plan: StudyPlan; weekStart: string };
 
 const SYSTEM = `Та EzMath платформын математикийн багш. Монголын ${SAT_ENABLED ? "ЭЕШ болон SAT Math-д" : "ЭЕШ-д"} бэлдэж буй сурагчид 7 хоногийн суралцах төлөвлөгөө гаргана.
-- Зөвхөн монгол хэлээр (кирилл), сурагчид "чи" гэж хандаж бич.
+- Зөвхөн монгол хэлээр (кирилл), сурагчид үргэлж "чи" гэж хандаж бич ("та" гэж хэзээ ч бүү бич).
 - Сурагчийн 7 хоногт зарцуулж чадах цагийг хэтрүүлж болохгүй. Долоо хоногт нэг өдрийг амралт эсвэл хөнгөн давталт болго.
 - Сул сэдвүүдэд илүү цаг өг. Зөвхөн өгөгдсөн сэдэв, хичээл, сорилын нэрийг ашигла; байхгүй зүйл зохиож болохгүй.
-- Бүтэн mock сорилыг 7 хоногт хамгийн ихдээ нэг удаа, ихэвчлэн амралтын өдөр төлөвлө.
+- Бүтэн mock сорилыг 7 хоногт хамгийн ихдээ нэг удаа, ихэвчлэн амралтын өдөр төлөвлө. Сорилын хугацааг өгөгдсөнөөр нь бич.
 - Даалгавар бүр тодорхой, хийж болохуйц байна.`;
 
 /** Index of today (0 = Monday) in Ulaanbaatar. */
@@ -87,7 +87,7 @@ async function buildPrompt(userId: string) {
     admin.from("profiles").select(GOAL_COLUMNS).eq("id", userId).maybeSingle(),
     admin.from("test_attempts").select("id, test_id, score, completed_at").eq("user_id", userId).eq("status", "submitted").gte("completed_at", since).order("completed_at", { ascending: false }).limit(20),
     admin.from("ai_attempt_analyses").select("attempt_id, content").eq("user_id", userId).eq("status", "ready").order("created_at", { ascending: false }).limit(20),
-    admin.from("tests").select("id, title, exam_type, test_type").eq("status", "published").in("test_type", ["full", "previous-year"]).order("created_at", { ascending: false }).limit(60),
+    admin.from("tests").select("id, title, exam_type, test_type, duration_minutes").eq("status", "published").in("test_type", ["full", "previous-year"]).order("created_at", { ascending: false }).limit(60),
   ]);
   const goal = goalFromProfile(profile);
   // Attempts and analyses of a hidden exam must not shape the plan.
@@ -131,7 +131,7 @@ async function buildPrompt(userId: string) {
     "",
     "EzMath дээрх хичээлийн бүлгүүд:",
     ...coreMathCourse.modules.map((main) => `- ${main.title}: ${main.submodules.map((sub) => sub.title).join(", ")}`),
-    untakenMocks.length ? ["", "Өгөөгүй mock сорилууд:", ...untakenMocks.map((test) => `- ${test.title} (${test.exam_type === "EYESH" ? "ЭЕШ" : "SAT"})`)].join("\n") : "",
+    untakenMocks.length ? ["", "Өгөөгүй mock сорилууд:", ...untakenMocks.map((test) => `- ${test.title} (${test.exam_type === "EYESH" ? "ЭЕШ" : "SAT"}, ${test.duration_minutes} минут)`)].join("\n") : "",
     "",
     "Энэ 7 хоногийн (Даваа–Ням) төлөвлөгөөг гарга.",
   ].filter((line) => line !== "").join("\n");
