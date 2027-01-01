@@ -70,4 +70,5 @@ The schema is versioned in `supabase/migrations/` (timestamped). `supabase/schem
 
 - `docs/BYL_INTEGRATION.md`: BYL.mn payment integration. Payments stay inactive until merchant env vars are set.
 - `CODEBASE_AUDIT.md`: current audit (2026-11-09), open findings and the security properties to preserve.
+- `package.json` `overrides`: `node-tikzjax` is unmaintained and pins vulnerable `jsdom`/`svgo` versions, so newer ones are forced. After changing them, render a TikZ drawing with `renderTikz()`.
 - `.env.example`: full env var list. `next.config.ts` sets a strict CSP. Add new external origins there (e.g. `connect-src`, `img-src`).
