@@ -1,6 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { fetchAll } from "@/lib/supabase/fetch-all";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { placeSatQuestion, satGroupKey, type SatSection } from "@/lib/sat/taxonomy";
 import type { Difficulty, StudentQuestion } from "@/types/exam";
@@ -101,16 +102,6 @@ async function loadStudentQuestionsById(ids: string[]): Promise<StudentQuestion[
   });
 }
 
-/** PostgREST caps a response at 1000 rows; this reads every page of a ranged query. */
-async function fetchAll<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { code?: string } | null }>) {
-  const rows: T[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await page(from, from + 999);
-    if (error || !data) return { rows, error };
-    rows.push(...data);
-    if (data.length < 1000) return { rows, error: null };
-  }
-}
 
 function shuffle<T>(items: T[]) {
   const copy = [...items];
