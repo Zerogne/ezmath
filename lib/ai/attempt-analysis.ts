@@ -15,8 +15,8 @@ export const AttemptAnalysisSchema = z.object({
   strengths: z.array(z.string()).describe("1–3 сайн тал, тодорхой сэдвийн нэртэй"),
   weaknesses: z.array(z.object({
     topic: z.string().describe("Сэдвийн нэр, өгөгдлөөс яг хуулж бичнэ"),
-    issue: z.string().describe("Юу буруу байгааг нэг өгүүлбэрээр"),
-    action: z.string().describe("Сайжруулах нэг тодорхой алхам"),
+    issue: z.string().describe("Зөвхөн тоо: энэ сэдвийн хэдэн асуулт зөв, буруу, хариулаагүй болохыг нэг өгүүлбэрээр"),
+    action: z.string().describe("Энэ сэдвийг давтах нэг тодорхой алхам. Зөвлөгөө хэлбэрээр, сурагч юуг мэдэхгүй байгааг таамаглахгүй"),
   })).describe("Хамгийн их оноо алдсан 2–4 сэдэв"),
   timeManagement: z.string().describe("Цагийн зарцуулалтын талаар нэг өгүүлбэр"),
   goalOutlook: z.string().describe("Зорилтот оноо хүртэлх зай, хугацааны талаар 1–2 өгүүлбэр"),
@@ -37,6 +37,8 @@ const SYSTEM = `Та EzMath платформын математикийн баг
 - Зөвхөн монгол хэлээр (кирилл), сурагчид үргэлж "чи" гэж хандаж ("та" гэж хэзээ ч бүү бич), урам өгсөн боловч шударга бич.
 - Зөвхөн өгөгдсөн тоо баримт дээр тулгуурла. Байхгүй сэдэв, асуулт, тоо зохиож болохгүй.
 - Сэдвийн нэрийг өгөгдлөөс яг хуулж бич. Хүндийн түвшин бол сэдэв биш, weaknesses-д сэдэв болгож бүү оруул.
+- Чи асуултын агуулга, сурагчийн бодолтыг хараагүй, зөвхөн сэдэв тус бүрийн зөв, буруу, хариулаагүй тоог мэднэ. Тиймээс сурагч яагаад алдсан, ямар дүрэм, томьёо, чадвар дутуу байгааг бүү тогтоо, таамгаа баримт мэт бүү бич ("... ялгах чадвар дутмаг", "... дүрэм сул байна" гэж бичихгүй).
+- Сэдвийг хэрхэн давтахыг зөвлөж болно, гэхдээ зөвлөгөө гэдэг нь тодорхой байг.
 - Богино, тодорхой өгүүлбэр ашигла. Ерөнхий зөвлөгөө ("илүү их хичээ") бус, хийж болох алхам санал болго.`;
 
 /** Mocks are full and previous-year tests; practice sets get no AI analysis. */
@@ -75,13 +77,33 @@ export async function generateAttemptAnalysis(userId: string, attemptId: string)
   if (claim.error || !claim.data?.length) return;
 
   try {
-    const prompt = await buildPrompt(userId, attemptId);
-    const analysis = await generateStructured(AttemptAnalysisSchema, SYSTEM, prompt, (tokens) => recordAiTokens(userId, tokens));
+    const { prompt, topics } = await buildPrompt(userId, attemptId);
+    const generated = await generateStructured(AttemptAnalysisSchema, SYSTEM, prompt, (tokens) => recordAiTokens(userId, tokens));
+    const analysis = { ...generated, weaknesses: factualWeaknesses(generated.weaknesses, topics) };
     await admin.from("ai_attempt_analyses").update({ status: "ready", content: analysis as unknown as Json, model: AI_MODEL, updated_at: new Date().toISOString() }).eq("attempt_id", attemptId);
   } catch (error) {
     await admin.from("ai_attempt_analyses").update({ status: "failed", error: aiErrorMessage(error), updated_at: new Date().toISOString() }).eq("attempt_id", attemptId);
     await reportServerError(error, { where: "generateAttemptAnalysis", attemptId });
   }
+}
+
+export type TopicCounts = { correct: number; wrong: number; blank: number };
+
+/**
+ * The model only sees counts per topic, so it cannot know why an answer was wrong. What went wrong is therefore
+ * written here from the real counts; the model only picks the topics and suggests what to practise.
+ * Topics that are not in the exam, have no mistakes or repeat are dropped.
+ */
+export function factualWeaknesses(weaknesses: AttemptAnalysis["weaknesses"], topics: Map<string, TopicCounts>): AttemptAnalysis["weaknesses"] {
+  const seen = new Set<string>();
+  return weaknesses.flatMap((item) => {
+    const topic = item.topic.trim();
+    const counts = topics.get(topic);
+    if (!counts || seen.has(topic) || counts.wrong + counts.blank === 0) return [];
+    seen.add(topic);
+    const parts = [`${counts.correct} зөв`, counts.wrong && `${counts.wrong} буруу`, counts.blank && `${counts.blank} хариулаагүй`].filter(Boolean);
+    return [{ topic, issue: `Нийт ${counts.correct + counts.wrong + counts.blank} асуулт: ${parts.join(", ")}.`, action: item.action }];
+  });
 }
 
 async function buildPrompt(userId: string, attemptId: string) {
@@ -102,7 +124,7 @@ async function buildPrompt(userId: string, attemptId: string) {
   const previous = (history ?? []).filter((row) => row.id !== attemptId && examOf.get(row.test_id) === test.exam_type).slice(0, 5);
 
   const outcome = new Map((answers ?? []).map((row) => [row.question_id, row.is_correct === null ? "хариулаагүй" : row.is_correct ? "зөв" : "буруу"]));
-  const topics = new Map<string, { correct: number; wrong: number; blank: number }>();
+  const topics = new Map<string, TopicCounts>();
   const difficulty = new Map<string, { correct: number; total: number }>();
   for (const question of questions ?? []) {
     const result = outcome.get(question.id) ?? "хариулаагүй";
@@ -124,7 +146,7 @@ async function buildPrompt(userId: string, attemptId: string) {
   const correct = [...topics.values()].reduce((sum, t) => sum + t.correct, 0);
   const blank = [...topics.values()].reduce((sum, t) => sum + t.blank, 0);
 
-  return [
+  const prompt = [
     `Шалгалт: ${test.title} (${exam === "EYESH" ? "ЭЕШ математик, 0–800 оноо" : "SAT Math, 200–800 оноо"})`,
     `Оноо: ${attempt.score} / 800. Зөв ${correct}/${total}, хариулаагүй ${blank}.`,
     `Хугацаа: ${Math.round((attempt.duration_seconds ?? 0) / 60)} минут зарцуулсан, нийт ${test.duration_minutes} минут.`,
@@ -137,4 +159,5 @@ async function buildPrompt(userId: string, attemptId: string) {
     "",
     "Энэ сорилын дүн шинжилгээг гарга.",
   ].join("\n");
+  return { prompt, topics };
 }
