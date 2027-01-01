@@ -1,7 +1,8 @@
 "use client";
 
-import { Check, Copy, Eye, EyeOff, KeyRound } from "lucide-react";
+import { Check, Copy, Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
+import { ArtTile, btnSmDark, btnSmOutline, portalCard, portalMuted } from "@/components/dashboard/portal-ui";
 
 export function TeacherCodeCard({ code }: { code: string | null }) {
   const [visible, setVisible] = useState(false);
@@ -15,28 +16,26 @@ export function TeacherCodeCard({ code }: { code: string | null }) {
   }
 
   return (
-    <section className="mt-6 flex flex-col gap-4 rounded-[22px] border-2 border-[#EEF0F6] bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex items-start gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E8EEFF] text-[#2B4BE8]">
-          <KeyRound size={20} aria-hidden="true" />
-        </span>
+    <section className={`${portalCard} mt-4 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6`}>
+      <div className="flex items-center gap-4">
+        <ArtTile kind="bulb" bg="#FFF6CC" size={56} art={48}/>
         <div>
-          <h2 className="font-semibold">Багш баталгаажуулах код</h2>
-          <p className="mt-1 text-xs leading-5 text-muted-foreground">
+          <h2 className="font-sans text-lg font-semibold tracking-normal">Багш баталгаажуулах код</h2>
+          <p className={`mt-1 text-sm ${portalMuted}`}>
             Танай сургуулийн багш бүртгүүлэхдээ энэ кодыг ашиглана.
           </p>
         </div>
       </div>
 
       {code ? (
-        <div className="flex items-center gap-2">
-          <code className="min-w-40 rounded-[16px] border-2 border-[#EEF0F6] bg-muted/40 px-4 py-2.5 text-center text-sm font-bold tracking-[.12em]">
+        <div className="flex flex-wrap items-center gap-2">
+          <code className="min-w-40 rounded-xl bg-[#F6F7FB] px-4 py-2.5 text-center text-sm font-bold tracking-[.12em] text-[#2B4BE8]">
             {visible ? code : "••••-••••-••••"}
           </code>
           <button
             type="button"
             onClick={() => setVisible((current) => !current)}
-            className="flex h-10 w-10 items-center justify-center rounded-[16px] border-2 border-[#EEF0F6] text-muted-foreground transition hover:bg-muted hover:text-foreground"
+            className={`${btnSmOutline} !w-10 !px-0`}
             aria-label={visible ? "Кодыг нуух" : "Кодыг харах"}
           >
             {visible ? <EyeOff size={17} /> : <Eye size={17} />}
@@ -44,14 +43,13 @@ export function TeacherCodeCard({ code }: { code: string | null }) {
           <button
             type="button"
             onClick={copyCode}
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0B1030] text-white transition hover:bg-primary/90"
-            aria-label={copied ? "Код хуулагдсан" : "Код хуулах"}
+            className={btnSmDark}
           >
-            {copied ? <Check size={17} /> : <Copy size={17} />}
+            {copied ? <Check size={16}/> : <Copy size={16}/>}<span aria-live="polite">{copied ? "Хуулагдсан" : "Хуулах"}</span>
           </button>
         </div>
       ) : (
-        <p className="rounded-xl bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-800">
+        <p className="rounded-xl bg-[#FEF3C7] px-4 py-2.5 text-sm font-medium text-[#B45309]">
           Код хараахан тохируулагдаагүй байна.
         </p>
       )}
