@@ -1,10 +1,27 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, BookOpen, ClipboardCheck } from "lucide-react";
+import { AlertTriangle, ArrowRight } from "lucide-react";
+import { Chip, portalCard, portalMuted, portalRows } from "@/components/dashboard/portal-ui";
+import { EmptyState } from "@/components/ui/empty-state";
 
 export type TeacherStudent = { id: string; name: string; classIds: string[]; completedLessons: number; openedLessons: number; attempts: number; accuracy: number; latestActivity: string | null; integrityEvents: number; flaggedAttempts: number };
-const date = new Intl.DateTimeFormat("mn-MN", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+const date = new Intl.DateTimeFormat("mn-MN", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ulaanbaatar" });
+const columns = ["Сурагч", "Хичээл", "Сорил", "Хяналт", "Нарийвчлал", "Сүүлийн идэвх"];
 
 export function StudentProgressTable({ students, classroomId }: { students: TeacherStudent[]; classroomId?: string }) {
-  if (!students.length) return <div className="rounded-[22px] border-2 border-[#EEF0F6] bg-white px-6 py-14 text-center"><p className="font-semibold">Сурагч хараахан нэгдээгүй байна</p><p className="mt-2 text-sm text-muted-foreground">Ангийн кодоо сурагчидтайгаа хуваалцаарай.</p></div>;
-  return <div className="overflow-hidden rounded-[22px] border-2 border-[#EEF0F6] bg-white"><div className="overflow-x-auto"><table className="w-full min-w-[880px] text-left"><thead className="border-b bg-slate-50 text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-5 py-3 font-semibold">Сурагч</th><th className="px-5 py-3 font-semibold">Хичээл</th><th className="px-5 py-3 font-semibold">Шалгалт</th><th className="px-5 py-3 font-semibold">Хяналтын төлөв</th><th className="px-5 py-3 font-semibold">Нарийвчлал</th><th className="px-5 py-3 font-semibold">Сүүлийн идэвх</th><th><span className="sr-only">Дэлгэрэнгүй</span></th></tr></thead><tbody className="divide-y">{students.map((student) => <tr key={student.id} className="hover:bg-slate-50/60"><td className="px-5 py-4 font-semibold">{student.name}</td><td className="px-5 py-4 text-sm"><span className="inline-flex items-center gap-1.5"><BookOpen size={15} className="text-primary"/>{student.completedLessons}/{student.openedLessons} дууссан</span></td><td className="px-5 py-4 text-sm"><span className="inline-flex items-center gap-1.5"><ClipboardCheck size={15} className="text-primary"/>{student.attempts} mock</span></td><td className="px-5 py-4">{student.integrityEvents ? <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-1 text-xs font-bold text-red-700"><AlertTriangle size={13}/>{student.integrityEvents} зөрчил</span> : <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800">Цэвэр</span>}</td><td className="px-5 py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${student.accuracy >= 70 ? "bg-emerald-50 text-emerald-800" : student.accuracy >= 40 ? "bg-amber-50 text-amber-800" : "bg-red-50 text-red-700"}`}>{student.accuracy}%</span></td><td className="px-5 py-4 text-sm text-muted-foreground">{student.latestActivity ? date.format(new Date(student.latestActivity)) : "—"}</td><td className="px-5 py-4"><Link href={`/teacher/students/${student.id}${classroomId ? `?class=${classroomId}` : ""}`} aria-label={`${student.name} сурагчийн явц`} className="text-primary"><ArrowRight size={18}/></Link></td></tr>)}</tbody></table></div></div>;
+  if (!students.length) return <EmptyState pose="wave" title="Сурагч хараахан нэгдээгүй байна" text="Ангийн кодоо сурагчидтайгаа хуваалцаарай."/>;
+  return <div className={`${portalCard} overflow-hidden`}><div className="relative overflow-x-auto"><table className="w-full min-w-[820px] text-left">
+    <thead className={`border-b-2 border-[#EEF0F6] text-[13px] ${portalMuted}`}><tr>{columns.map((label) => <th key={label} className="px-5 py-3.5 font-medium">{label}</th>)}<th><span className="sr-only">Дэлгэрэнгүй</span></th></tr></thead>
+    <tbody className={portalRows}>{students.map((student) => {
+      const href = `/teacher/students/${student.id}${classroomId ? `?class=${classroomId}` : ""}`;
+      return <tr key={student.id} className="text-sm transition hover:bg-[#F7F8FC]">
+        <td className="px-5 py-3.5"><Link href={href} className="font-semibold hover:text-[#2B4BE8]">{student.name}</Link></td>
+        <td className="px-5 py-3.5">{student.completedLessons}/{student.openedLessons} дууссан</td>
+        <td className="px-5 py-3.5">{student.attempts}</td>
+        <td className="px-5 py-3.5">{student.integrityEvents ? <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFE4E6] px-3 py-1 text-xs font-semibold text-[#BE123C]"><AlertTriangle size={13}/>{student.integrityEvents} зөрчил</span> : <Chip tone="green">Цэвэр</Chip>}</td>
+        <td className="px-5 py-3.5">{student.attempts ? <span className="flex items-center gap-2.5"><span className="h-2 w-20 rounded-full bg-[#EEF0F6]"><span className={`block h-full rounded-full ${student.accuracy < 50 ? "bg-[#F472B6]" : student.accuracy < 75 ? "bg-[#9DB0FF]" : "bg-[#2B4BE8]"}`} style={{ width: `${Math.max(student.accuracy, 3)}%` }}/></span><b className="font-semibold tabular-nums">{student.accuracy}%</b></span> : "—"}</td>
+        <td className={`px-5 py-3.5 ${portalMuted}`}>{student.latestActivity ? date.format(new Date(student.latestActivity)) : "—"}</td>
+        <td className="px-5 py-3.5"><Link href={href} aria-label={`${student.name} сурагчийн явц`} className="text-[#9AA0B4] hover:text-[#2B4BE8]"><ArrowRight size={16}/></Link></td>
+      </tr>;
+    })}</tbody>
+  </table></div></div>;
 }

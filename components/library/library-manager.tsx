@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Check, Edit3, FileStack, FileText, Plus, Search, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { deleteLibraryMaterial, saveLibraryMaterial, type LibraryMaterialInput } from "@/app/library-actions";
+import { ArtTile, Chip, portalCard, portalInput, portalTab, portalTabList } from "@/components/dashboard/portal-ui";
 import { MathText } from "@/components/math/math-text";
 import { Button, ButtonLink } from "@/components/ui/button";
 import type { LibraryCollectionSummary, LibraryMaterial } from "@/lib/data/school-library";
@@ -23,9 +24,9 @@ function editDraft(material: LibraryMaterial): LibraryMaterialInput {
 
 export function LibraryManager({ materials, collections, currentUserId, canManageAll, basePath }: { materials: LibraryMaterial[]; collections: LibraryCollectionSummary[]; currentUserId: string; canManageAll: boolean; basePath: string }) {
   const [tab, setTab] = useState<Tab>("collections");
-  return <div className="mt-7 space-y-6">
-    <div role="tablist" aria-label="Бодлогын сан" className="inline-flex rounded-xl border bg-white p-1">
-      {([["collections", "Материал", FileStack, collections.length], ["problems", "Бодлого", FileText, materials.length]] as const).map(([value, label, Icon, count]) => <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)} className={`inline-flex h-9 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition ${tab === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}><Icon size={15}/>{label}<span className={`rounded-full px-1.5 text-[11px] tabular-nums ${tab === value ? "bg-white/20" : "bg-muted"}`}>{count}</span></button>)}
+  return <div className="mt-6 space-y-5">
+    <div role="tablist" aria-label="Бодлогын сан" className={portalTabList}>
+      {([["collections", "Материал", FileStack, collections.length], ["problems", "Бодлого", FileText, materials.length]] as const).map(([value, label, Icon, count]) => <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)} className={portalTab(tab === value)}><Icon size={15}/>{label}<span className="font-medium tabular-nums text-[#9AA0B4]">{count}</span></button>)}
     </div>
     {tab === "collections"
       ? <CollectionsTab collections={collections} currentUserId={currentUserId} canManageAll={canManageAll} basePath={basePath}/>
@@ -47,15 +48,15 @@ function CollectionsTab({ collections, currentUserId, canManageAll, basePath }: 
     {visible.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {visible.map((item) => {
         const mine = item.createdBy === currentUserId;
-        return <Link key={item.id} href={`${basePath}/collections/${item.id}`} className="group flex flex-col rounded-2xl border bg-white p-5 transition hover:border-primary/40 hover:shadow-md">
+        return <Link key={item.id} href={`${basePath}/collections/${item.id}`} className={`${portalCard} group flex flex-col p-5 transition hover:border-[#C9CDDA]`}>
           <div className="flex items-start gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><FileStack size={18}/></span>
-            <div className="min-w-0 flex-1"><h3 className="truncate font-semibold group-hover:text-primary" title={item.title}>{item.title}</h3><p className="mt-0.5 text-xs text-muted-foreground">{[item.subject, item.year, item.variant && `${item.variant} хувилбар`].filter(Boolean).join(" · ")}</p></div>
+            <ArtTile kind="notebook" bg="#E8EEFF" size={56} art={48}/>
+            <div className="min-w-0 flex-1"><h3 className="truncate font-sans text-[17px] font-semibold tracking-normal" title={item.title}>{item.title}</h3><p className="mt-0.5 text-xs text-muted-foreground">{[item.subject, item.year, item.variant && `${item.variant} хувилбар`].filter(Boolean).join(" · ")}</p></div>
           </div>
-          <p className="mt-3 line-clamp-2 min-h-10 text-sm leading-5 text-muted-foreground">{item.description}</p>
-          <div className="mt-4 flex items-center justify-between border-t pt-3 text-xs">
+          <p className="mt-3 line-clamp-2 min-h-10 text-sm leading-5 text-[#5B6275]">{item.description}</p>
+          <div className="mt-4 flex items-center justify-between border-t-2 border-[#F4F5FA] pt-3 text-xs">
             <span className="font-semibold tabular-nums">{item.problemCount} бодлого</span>
-            {mine ? <span className="rounded-full bg-blue-50 px-2 py-0.5 font-semibold text-blue-700">Миний</span> : canManageAll ? <span className="text-muted-foreground">Засах боломжтой</span> : <span className="text-muted-foreground">Зөвхөн харах</span>}
+            {mine ? <Chip tone="blue">Миний</Chip> : canManageAll ? <span className="text-muted-foreground">Засах боломжтой</span> : <span className="text-muted-foreground">Зөвхөн харах</span>}
           </div>
         </Link>;
       })}
@@ -112,31 +113,31 @@ function ProblemsTab({ materials, currentUserId, canManageAll }: { materials: Li
 
   return <div className="space-y-4">
     <Toolbar search={search} onSearch={setSearch} filter={topic} onFilter={setTopic} filterLabel="Бүх сэдэв" options={topics} placeholder="Гарчиг, сэдэв, асуултаар хайх" action={<Button onClick={() => begin(newDraft())}><Plus size={17}/>Шинэ бодлого</Button>}/>
-    {message && <p role="status" className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{message}</p>}
+    {message && <p role="status" className="rounded-xl bg-[#E9FBF2] px-4 py-3 text-sm text-[#15803D]">{message}</p>}
     {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
-    {draft && <section className="rounded-2xl border bg-white p-5 sm:p-6">
-      <div className="flex items-center justify-between gap-4"><h2 className="text-lg font-semibold">{draft.id ? "Бодлого засах" : "Шинэ бодлого"}</h2><button type="button" onClick={() => setDraft(null)} className="grid h-9 w-9 place-items-center rounded-lg hover:bg-muted" aria-label="Editor хаах"><X size={18}/></button></div>
+    {draft && <section className={`${portalCard} p-5 sm:p-6`}>
+      <div className="flex items-center justify-between gap-4"><h2 className="font-sans text-lg font-semibold tracking-normal">{draft.id ? "Бодлого засах" : "Шинэ бодлого"}</h2><button type="button" onClick={() => setDraft(null)} className="grid h-9 w-9 place-items-center rounded-lg hover:bg-muted" aria-label="Editor хаах"><X size={18}/></button></div>
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <Field label="Гарчиг"><input value={draft.title} maxLength={160} onChange={(event) => setDraft({ ...draft, title: event.target.value })} className="h-11 rounded-xl border px-3" placeholder="Квадрат тэгшитгэл — 01"/></Field>
-        <Field label="Сэдэв / tag"><input value={draft.topic} maxLength={80} onChange={(event) => setDraft({ ...draft, topic: event.target.value })} className="h-11 rounded-xl border px-3" placeholder="Алгебр"/></Field>
+        <Field label="Гарчиг"><input value={draft.title} maxLength={160} onChange={(event) => setDraft({ ...draft, title: event.target.value })} className={portalInput} placeholder="Квадрат тэгшитгэл — 01"/></Field>
+        <Field label="Сэдэв"><input value={draft.topic} maxLength={80} onChange={(event) => setDraft({ ...draft, topic: event.target.value })} className={portalInput} placeholder="Алгебр"/></Field>
       </div>
       <div className="mt-4"><ProblemFields draft={draft} idPrefix="single-problem" onChange={setDraft}/></div>
-      <div className="mt-6 flex flex-wrap justify-end gap-2 border-t pt-5"><Button variant="secondary" onClick={() => setDraft(null)}>Болих</Button><Button onClick={save} loading={pending}><Check size={16}/>{draft.id ? "Өөрчлөлт хадгалах" : "Санд нэмэх"}</Button></div>
+      <div className="mt-6 flex flex-wrap justify-end gap-2 border-t-2 border-[#F4F5FA] pt-5"><Button variant="secondary" onClick={() => setDraft(null)}>Болих</Button><Button onClick={save} loading={pending}><Check size={16}/>{draft.id ? "Өөрчлөлт хадгалах" : "Санд нэмэх"}</Button></div>
     </section>}
-    {visible.length ? <section className="divide-y overflow-hidden rounded-2xl border bg-white">
+    {visible.length ? <section className={`${portalCard} divide-y-2 divide-[#F4F5FA] overflow-hidden`}>
       {visible.map((material) => {
         const canEdit = canManageAll || material.createdBy === currentUserId;
         return <article key={material.id} className="px-5 py-5 sm:px-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-semibold">{material.title}</h3>
-                <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">{material.topic}</span>
-                <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">{answerTypeLabels[material.answerType]}</span>
-                {material.createdBy === currentUserId && <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700">Миний</span>}
+                <h3 className="font-sans text-[15px] font-semibold tracking-normal">{material.title}</h3>
+                <Chip tone="blue">{material.topic}</Chip>
+                <Chip tone="grey">{answerTypeLabels[material.answerType]}</Chip>
+                {material.createdBy === currentUserId && <Chip tone="violet">Миний</Chip>}
               </div>
               <div className="mt-3 overflow-x-auto text-sm leading-7"><MathText>{material.questionLatex}</MathText></div>
-              {material.answerType === "multiple_choice" && <div className="mt-3 grid gap-2 sm:grid-cols-2">{material.choices.map((choice) => <div key={choice.label} className={`rounded-lg border px-3 py-2 text-sm ${choice.label === material.answerKey ? "border-emerald-300 bg-emerald-50" : "bg-slate-50"}`}><span className="mr-2 font-bold">{choice.label}.</span><MathText>{choice.text}</MathText></div>)}</div>}
+              {material.answerType === "multiple_choice" && <div className="mt-3 grid gap-2 sm:grid-cols-2">{material.choices.map((choice) => <div key={choice.label} className={`rounded-xl border-2 px-3 py-2 text-sm ${choice.label === material.answerKey ? "border-[#BBF7D0] bg-[#E9FBF2]" : "border-[#EEF0F6] bg-[#F6F7FB]"}`}><span className="mr-2 font-bold">{choice.label}.</span><MathText>{choice.text}</MathText></div>)}</div>}
               {material.answerType !== "multiple_choice" && <p className="mt-3 text-xs text-muted-foreground"><span className="font-semibold text-foreground">{material.answerType === "numeric" ? "Зөв хариу:" : "Жишиг хариу:"}</span> {material.answerKey}</p>}
             </div>
             {canEdit && <div className="flex shrink-0 gap-2"><Button size="sm" variant="secondary" onClick={() => begin(editDraft(material))}><Edit3 size={14}/>Засах</Button><Button size="sm" variant="ghost" className="text-red-700" disabled={pending} onClick={() => remove(material)} aria-label={`${material.title} бодлогыг устгах`}><Trash2 size={15}/></Button></div>}
@@ -150,8 +151,8 @@ function ProblemsTab({ materials, currentUserId, canManageAll }: { materials: Li
 function Toolbar({ search, onSearch, filter, onFilter, filterLabel, options, placeholder, action }: { search: string; onSearch: (value: string) => void; filter: string; onFilter: (value: string) => void; filterLabel: string; options: string[]; placeholder: string; action: React.ReactNode }) {
   return <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div className="flex flex-1 flex-col gap-3 sm:flex-row">
-      <label className="relative max-w-md flex-1"><span className="sr-only">Хайх</span><Search size={17} className="pointer-events-none absolute left-3.5 top-3.5 text-muted-foreground" aria-hidden="true"/><input value={search} onChange={(event) => onSearch(event.target.value)} placeholder={placeholder} className="h-11 w-full rounded-xl border bg-white pl-10 pr-4 text-sm"/></label>
-      <label><span className="sr-only">{filterLabel}</span><select value={filter} onChange={(event) => onFilter(event.target.value)} className="h-11 min-w-44 rounded-xl border bg-white px-3 text-sm"><option value="all">{filterLabel}</option>{options.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+      <label className="relative max-w-md flex-1"><span className="sr-only">Хайх</span><Search size={17} className="pointer-events-none absolute left-3.5 top-3.5 text-muted-foreground" aria-hidden="true"/><input value={search} onChange={(event) => onSearch(event.target.value)} placeholder={placeholder} className={`${portalInput} !h-11 !pl-10 !text-sm`}/></label>
+      <label><span className="sr-only">{filterLabel}</span><select value={filter} onChange={(event) => onFilter(event.target.value)} className={`${portalInput} !h-11 min-w-44 !text-sm`}><option value="all">{filterLabel}</option>{options.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
     </div>
     {action}
   </div>;

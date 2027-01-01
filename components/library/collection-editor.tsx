@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowLeft, ChevronDown, ChevronUp, Copy, Eye, Plus, Save, Trash2 } from "lucide-react";
+import { AlertTriangle, ChevronDown, ChevronUp, Copy, Eye, Plus, Save, Trash2 } from "lucide-react";
 import { deleteLibraryCollection, saveLibraryCollection, type LibraryCollectionProblemInput } from "@/app/library-actions";
+import { portalCard, portalInput, portalTextarea } from "@/components/dashboard/portal-ui";
 import { MathText } from "@/components/math/math-text";
 import { Button } from "@/components/ui/button";
 import type { LibraryCollection } from "@/lib/data/school-library";
@@ -122,30 +122,30 @@ export function CollectionEditor({ collection, basePath, canEdit }: { collection
 
   return <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
     <div className="min-w-0 space-y-6">
-      {readOnly && <p className="flex items-center gap-2 rounded-xl border bg-muted/50 px-4 py-3 text-sm text-muted-foreground"><Eye size={16}/>Өөр багшийн материал тул зөвхөн харах боломжтой. Шалгалт үүсгэхдээ ашиглаж болно.</p>}
-      <section className="rounded-2xl border bg-white p-5 sm:p-6">
-        <h2 className="text-lg font-semibold">Материалын мэдээлэл</h2>
-        <fieldset disabled={readOnly} className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Field label="Материалын нэр" className="sm:col-span-2 lg:col-span-4"><input value={title} maxLength={160} onChange={(event) => setField(setTitle)(event.target.value)} className="h-11 rounded-xl border px-3" placeholder="ЭЕШ Математик 2024 — Хувилбар A"/></Field>
-          <Field label="Хичээл"><input list="library-subjects" value={subject} maxLength={80} onChange={(event) => setField(setSubject)(event.target.value)} className="h-11 rounded-xl border px-3"/><datalist id="library-subjects">{SUBJECTS.map((item) => <option key={item} value={item}/>)}</datalist></Field>
-          <Field label="Он — заавал биш"><select value={year} onChange={(event) => setField(setYear)(event.target.value ? Number(event.target.value) : "")} className="h-11 rounded-xl border bg-white px-3"><option value="">—</option>{YEARS.map((item) => <option key={item} value={item}>{item}</option>)}</select></Field>
-          <Field label="Хувилбар — заавал биш"><select value={variant} onChange={(event) => setField(setVariant)(event.target.value)} className="h-11 rounded-xl border bg-white px-3"><option value="">—</option>{["A", "B", "C", "D", "E"].map((item) => <option key={item} value={item}>{item}</option>)}</select></Field>
-          <Field label="Тайлбар — заавал биш" className="sm:col-span-2 lg:col-span-4"><textarea value={description} maxLength={2000} onChange={(event) => setField(setDescription)(event.target.value)} rows={2} className="rounded-xl border p-3" placeholder="Жишээ: I хэсэг 1–36 сонгох, II хэсэг 37–40 нөхөх"/></Field>
+      {readOnly && <p className="flex items-center gap-2 rounded-xl bg-[#E8EEFF] px-4 py-3 text-sm text-muted-foreground"><Eye size={16}/>Өөр багшийн материал тул зөвхөн харах боломжтой. Шалгалт үүсгэхдээ ашиглаж болно.</p>}
+      <section className={`${portalCard} p-5 sm:p-6`}>
+        <h2 className="font-sans text-lg font-semibold tracking-normal">Материалын мэдээлэл</h2>
+        <fieldset disabled={readOnly} className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.3fr)]">
+          <Field label="Материалын нэр" className="sm:col-span-2 lg:col-span-3"><input value={title} maxLength={160} onChange={(event) => setField(setTitle)(event.target.value)} className={portalInput} placeholder="ЭЕШ Математик 2024 — Хувилбар A"/></Field>
+          <Field label="Хичээл"><input list="library-subjects" value={subject} maxLength={80} onChange={(event) => setField(setSubject)(event.target.value)} className={portalInput}/><datalist id="library-subjects">{SUBJECTS.map((item) => <option key={item} value={item}/>)}</datalist></Field>
+          <Field label="Он — заавал биш"><select value={year} onChange={(event) => setField(setYear)(event.target.value ? Number(event.target.value) : "")} className={portalInput}><option value="">—</option>{YEARS.map((item) => <option key={item} value={item}>{item}</option>)}</select></Field>
+          <Field label="Хувилбар — заавал биш"><select value={variant} onChange={(event) => setField(setVariant)(event.target.value)} className={portalInput}><option value="">—</option>{["A", "B", "C", "D", "E"].map((item) => <option key={item} value={item}>{item}</option>)}</select></Field>
+          <Field label="Тайлбар — заавал биш" className="sm:col-span-2 lg:col-span-3"><textarea value={description} maxLength={2000} onChange={(event) => setField(setDescription)(event.target.value)} rows={2} className={portalTextarea} placeholder="Жишээ: I хэсэг 1–36 сонгох, II хэсэг 37–40 нөхөх"/></Field>
         </fieldset>
       </section>
 
       <section>
         <div className="mb-3 flex items-center justify-between gap-3">
-          <div><h2 className="text-lg font-semibold">Бодлогууд</h2><p className="mt-0.5 text-xs text-muted-foreground">Дугаарын дарааллаар шалгалтад орно. Дарж нээгээд засна.</p></div>
+          <div><h2 className="font-sans text-lg font-semibold tracking-normal">Бодлогууд</h2><p className="mt-0.5 text-xs text-muted-foreground">Дугаарын дарааллаар шалгалтад орно. Дарж нээгээд засна.</p></div>
           {!readOnly && <div className="flex gap-2"><Button size="sm" variant="secondary" onClick={() => setOpen(open.size ? new Set() : new Set(problems.map((problem) => problem.key)))}>{open.size ? "Бүгдийг хаах" : "Бүгдийг нээх"}</Button></div>}
         </div>
         <ol className="space-y-2">
           {problems.map((problem, index) => {
             const expanded = open.has(problem.key);
             const missing = isIncomplete(problem);
-            return <li key={problem.key} id={`problem-${problem.key}`} className={`overflow-hidden rounded-xl border bg-white ${expanded ? "shadow-sm" : ""}`}>
+            return <li key={problem.key} id={`problem-${problem.key}`} className={`${portalCard} overflow-hidden ${expanded ? "!border-[#C9CDDA]" : ""}`}>
               <button type="button" onClick={() => toggle(problem.key)} aria-expanded={expanded} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-muted/40">
-                <span className="grid h-8 min-w-8 place-items-center rounded-lg bg-muted px-1.5 text-xs font-bold tabular-nums">{index + 1}</span>
+                <span className="grid h-8 min-w-8 place-items-center rounded-full bg-[#F1F3F8] px-1.5 text-xs font-semibold tabular-nums">{index + 1}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm">{problem.questionLatex.trim() ? <MathText>{problem.questionLatex.split("\n")[0].slice(0, 140)}</MathText> : <span className="text-muted-foreground">Хоосон бодлого</span>}</span>
                   <span className="mt-0.5 block text-xs text-muted-foreground">{answerTypeLabels[problem.answerType]}{problem.answerType === "multiple_choice" && problem.answerKey ? ` · Зөв: ${problem.answerKey}` : ""}{problem.topic ? ` · ${problem.topic}` : ""}</span>
@@ -153,10 +153,10 @@ export function CollectionEditor({ collection, basePath, canEdit }: { collection
                 {missing && <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800"><AlertTriangle size={12}/>Дутуу</span>}
                 <ChevronDown size={17} className={`shrink-0 text-muted-foreground transition ${expanded ? "rotate-180" : ""}`}/>
               </button>
-              {expanded && <div className="border-t p-4 sm:p-5">
+              {expanded && <div className="border-t-2 border-[#F4F5FA] p-4 sm:p-5">
                 <ProblemFields draft={problem} idPrefix={`problem-${problem.key}`} disabled={readOnly} onChange={(next) => updateProblem(problem.key, next)}/>
-                <fieldset disabled={readOnly} className="mt-4 max-w-sm"><Field label="Сэдэв / tag — заавал биш"><input value={problem.topic} maxLength={80} onChange={(event) => updateProblem(problem.key, { ...problem, topic: event.target.value })} className="h-10 rounded-xl border px-3 text-sm" placeholder={`Хоосон бол “${subject || "хичээл"}”`}/></Field></fieldset>
-                {!readOnly && <div className="mt-5 flex flex-wrap gap-1 border-t pt-4">
+                <fieldset disabled={readOnly} className="mt-4 max-w-sm"><Field label="Сэдэв — заавал биш"><input value={problem.topic} maxLength={80} onChange={(event) => updateProblem(problem.key, { ...problem, topic: event.target.value })} className={portalInput} placeholder={`Хоосон бол “${subject || "хичээл"}”`}/></Field></fieldset>
+                {!readOnly && <div className="mt-5 flex flex-wrap gap-1 border-t-2 border-[#F4F5FA] pt-4">
                   <Button size="sm" variant="ghost" onClick={() => duplicate(index)}><Copy size={14}/>Хуулах</Button>
                   <Button size="sm" variant="ghost" onClick={() => move(index, -1)} disabled={index === 0}><ChevronUp size={14}/>Дээш</Button>
                   <Button size="sm" variant="ghost" onClick={() => move(index, 1)} disabled={index === problems.length - 1}><ChevronDown size={14}/>Доош</Button>
@@ -166,19 +166,18 @@ export function CollectionEditor({ collection, basePath, canEdit }: { collection
             </li>;
           })}
         </ol>
-        {!readOnly && <button type="button" onClick={addProblem} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed py-4 text-sm font-semibold text-muted-foreground hover:border-primary/40 hover:text-primary"><Plus size={16}/>{problems.length + 1}-р бодлого нэмэх</button>}
+        {!readOnly && <button type="button" onClick={addProblem} className="mt-3 flex w-full items-center justify-center gap-2 rounded-[22px] border-2 border-dashed border-[#E3E6EF] bg-white py-4 text-sm font-semibold text-muted-foreground hover:border-primary/40 hover:text-primary"><Plus size={16}/>{problems.length + 1}-р бодлого нэмэх</button>}
       </section>
     </div>
 
     <aside>
       <div className="space-y-4 xl:sticky xl:top-24">
-        <Link href={basePath} className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"><ArrowLeft size={16}/>Бодлогын сан</Link>
-        <section className="rounded-2xl border bg-white p-5">
-          <p className="text-3xl font-semibold tabular-nums">{problems.length}<span className="ml-1.5 text-sm font-medium text-muted-foreground">бодлого</span></p>
+        <section className={`${portalCard} p-5`}>
+          <p className="font-display text-3xl font-medium tracking-[-0.03em] tabular-nums">{problems.length}<span className="ml-1.5 text-sm font-medium text-muted-foreground">бодлого</span></p>
           <dl className="mt-3 space-y-1.5 text-sm">{Object.entries(answerTypeLabels).filter(([type]) => typeCounts[type]).map(([type, label]) => <div key={type} className="flex justify-between"><dt className="text-muted-foreground">{label}</dt><dd className="font-medium tabular-nums">{typeCounts[type]}</dd></div>)}</dl>
           {incomplete > 0 && <p className="mt-4 rounded-lg bg-amber-50 p-3 text-xs font-medium text-amber-800">{incomplete} бодлого дутуу — хадгалахаас өмнө бөглөнө үү.</p>}
           {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-xs text-red-700">{error}</p>}
-          {message && <p role="status" className="mt-4 rounded-lg bg-emerald-50 p-3 text-xs text-emerald-800">{message}</p>}
+          {message && <p role="status" className="mt-4 rounded-lg bg-[#E9FBF2] p-3 text-xs text-[#15803D]">{message}</p>}
           {!readOnly && <div className="mt-5 grid gap-2">
             <Button onClick={save} loading={pending}><Save size={16}/>{pending ? "Хадгалж байна…" : collection ? "Хадгалах" : "Материал үүсгэх"}</Button>
             {collection && (confirmDelete

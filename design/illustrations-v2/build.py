@@ -441,7 +441,7 @@ def o_gradcap():
 
 def o_scorecard():
     b = shadow(80, 146, 54) + card(22, 20, 116, 116)
-    b += text(36, 44, "SAT Math", 11, C["slatel"], 600) + text(36, 82, "780", 34, C["navy"], 800) + text(104, 82, "/800", 11, C["slatel"], 600)
+    b += text(36, 44, "ЭЕШ", 11, C["slatel"], 600) + text(36, 82, "780", 34, C["navy"], 800) + text(104, 82, "/800", 11, C["slatel"], 600)
     b += rect(36, 96, 88, 8, 4, C["fog"]) + rect(36, 96, 84, 8, 4, C["blue"])
     b += rect(36, 112, 54, 14, 7, C["peri"]) + text(63, 122.5, "+120", 9.5, C["blue"], 700, "middle")
     return b

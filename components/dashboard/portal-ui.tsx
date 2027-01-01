@@ -27,3 +27,21 @@ export function Chip({ icon, children, tone = "plain" }: { icon?: ReactNode; chi
 export function SectionTitle({ title, text, action }: { title: string; text?: string; action?: ReactNode }) {
   return <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="font-sans text-lg font-semibold tracking-normal">{title}</h2>{text && <p className={`mt-1 text-sm ${portalMuted}`}>{text}</p>}</div>{action}</div>;
 }
+
+/** Row list inside a portalCard: same hairline as the leaderboard and class cards. */
+export const portalRows = "divide-y-2 divide-[#F4F5FA]";
+export const portalTextarea = "w-full rounded-xl border-2 border-[#E3E6EF] bg-white px-4 py-3 text-[15px] font-normal outline-none transition placeholder:text-[#9AA0B4] focus:border-[#2B4BE8]";
+export const portalTabList = "inline-flex shrink-0 rounded-full bg-[#EEF0F6] p-1";
+export const portalTab = (active: boolean) => `inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-semibold transition ${active ? "bg-white text-[#0B1030] shadow-sm" : "text-[#5B6275] hover:text-[#0B1030]"}`;
+
+/** Result of the last action, shown under the page header. */
+export function Notice({ tone, children }: { tone: "success" | "error"; children: ReactNode }) {
+  return <p role={tone === "error" ? "alert" : "status"} className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm ${tone === "error" ? "bg-red-50 text-red-700" : "bg-[#E9FBF2] text-[#15803D]"}`}>{children}</p>;
+}
+
+export const classExamStatus = {
+  draft: { label: "Ноорог", tone: "grey" },
+  scheduled: { label: "Товлосон", tone: "blue" },
+  active: { label: "Идэвхтэй", tone: "green" },
+  closed: { label: "Хаагдсан", tone: "grey" },
+} as const;
