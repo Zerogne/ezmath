@@ -237,7 +237,8 @@ function normalize(raw: Record<string, unknown>, examType: ExamType, filename: s
     subject: stringValue(raw.subject, examType === "SAT" ? "Math" : "Математик"),
     year: examType === "EYESH" ? selectedYear ?? (year >= 2006 && year <= 2026 ? year : 2026) : undefined,
     variant: examType === "EYESH" ? selectedVariant ?? "A" : undefined,
-    durationMinutes: Number.isInteger(duration) && duration > 0 && duration <= 600 ? duration : 35,
+    // Every ЭЕШ exam is 120 minutes, whatever the PDF or the model says.
+    durationMinutes: examType === "EYESH" ? 120 : Number.isInteger(duration) && duration > 0 && duration <= 600 ? duration : 35,
     type,
     status: "draft",
     description: stringValue(raw.description),

@@ -39,7 +39,7 @@ export function MaterialForm({ examType, initial }: { examType: ExamType; initia
   const [savedId, setSavedId] = useState(initial?.id);
   const [title, setTitle] = useState(initial?.title ?? "");
   const [subject, setSubject] = useState(initial?.subject ?? (examType === "SAT" ? "Math" : "Математик"));
-  const [duration, setDuration] = useState(initial?.durationMinutes ?? 35);
+  const [duration, setDuration] = useState(initial?.durationMinutes ?? (examType === "EYESH" ? 120 : 35));
   const [testType, setTestType] = useState<TestType>(initial?.type ?? (examType === "SAT" ? "practice" : "previous-year"));
   const [status, setStatus] = useState<MaterialEditorData["status"]>(initial?.status ?? "draft");
   const [description, setDescription] = useState(initial?.description ?? "");

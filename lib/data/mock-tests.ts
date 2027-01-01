@@ -4,10 +4,10 @@ export const tests: Test[] = [
   { id: "sat-full-01", title: "SAT Full Practice Test 01", description: "Digital SAT-ийн бүтэн хэмжээний жишиг шалгалт.", examType: "SAT", subject: "Full Test", questionCount: 98, durationMinutes: 134, difficulty: "Medium", type: "full", featured: true },
   { id: "sat-math-01", title: "SAT Math Practice Test 01", description: "Алгебр, функц болон өгөгдлийн бодлогууд.", examType: "SAT", subject: "Math", questionCount: 22, durationMinutes: 35, difficulty: "Medium", type: "practice", module: "Module 1", featured: true },
   { id: "sat-rw-01", title: "SAT Reading & Writing 01", description: "Унших, найруулга болон хэлзүйн дасгал.", examType: "SAT", subject: "Reading & Writing", questionCount: 27, durationMinutes: 32, difficulty: "Medium", type: "practice" },
-  { id: "eyesh-math-2025", title: "ЭЕШ Математик 2025", description: "2025 оны бодит шалгалтын материал.", examType: "EYESH", subject: "Математик", year: 2025, questionCount: 36, durationMinutes: 80, type: "previous-year", featured: true },
-  { id: "eyesh-english-2025", title: "ЭЕШ Англи хэл 2025", description: "2025 оны англи хэлний бодит материал.", examType: "EYESH", subject: "Англи хэл", year: 2025, questionCount: 50, durationMinutes: 80, type: "previous-year", featured: true },
-  { id: "eyesh-physics-2024", title: "ЭЕШ Физик 2024", description: "2024 оны физикийн бодит материал.", examType: "EYESH", subject: "Физик", year: 2024, questionCount: 40, durationMinutes: 80, difficulty: "Hard", type: "previous-year" },
-  { id: "eyesh-math-practice", title: "ЭЕШ Математик — Алгебр", description: "Алгебрын сэдэвчилсэн дасгал.", examType: "EYESH", subject: "Математик", year: 2026, questionCount: 20, durationMinutes: 40, difficulty: "Medium", type: "practice" }
+  { id: "eyesh-math-2025", title: "ЭЕШ Математик 2025", description: "2025 оны бодит шалгалтын материал.", examType: "EYESH", subject: "Математик", year: 2025, questionCount: 36, durationMinutes: 120, type: "previous-year", featured: true },
+  { id: "eyesh-english-2025", title: "ЭЕШ Англи хэл 2025", description: "2025 оны англи хэлний бодит материал.", examType: "EYESH", subject: "Англи хэл", year: 2025, questionCount: 50, durationMinutes: 120, type: "previous-year", featured: true },
+  { id: "eyesh-physics-2024", title: "ЭЕШ Физик 2024", description: "2024 оны физикийн бодит материал.", examType: "EYESH", subject: "Физик", year: 2024, questionCount: 40, durationMinutes: 120, difficulty: "Hard", type: "previous-year" },
+  { id: "eyesh-math-practice", title: "ЭЕШ Математик — Алгебр", description: "Алгебрын сэдэвчилсэн дасгал.", examType: "EYESH", subject: "Математик", year: 2026, questionCount: 20, durationMinutes: 120, difficulty: "Medium", type: "practice" }
 ];
 
 const baseChoices: Choice[] = [
