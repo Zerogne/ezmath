@@ -56,6 +56,25 @@ async function request<T>(path: string): Promise<T> {
   return body as T;
 }
 
+/** Every row of a list: Supabase returns at most 1000 per request, so the path needs a stable `order`. */
+async function requestAll<T>(path: string): Promise<T[]> {
+  const rows: T[] = [];
+  for (let offset = 0; ; offset += 1000) {
+    const page = await request<T[]>(`${path}&limit=1000&offset=${offset}`);
+    for (const row of page) rows.push(row);
+    if (page.length < 1000) return rows;
+  }
+}
+
+async function requestAllUsers(): Promise<AuthUser[]> {
+  const users: AuthUser[] = [];
+  for (let page = 1; ; page += 1) {
+    const batch = (await request<{ users?: AuthUser[] }>(`/auth/v1/admin/users?page=${page}&per_page=1000`)).users ?? [];
+    for (const user of batch) users.push(user);
+    if (batch.length < 1000) return users;
+  }
+}
+
 /** Row count via PostgREST's Content-Range header, without downloading the rows. */
 async function count(path: string): Promise<number> {
   const { url, headers } = adminConfig();
@@ -71,12 +90,12 @@ async function asAdmin<T>(load: Promise<T>): Promise<T> {
 }
 
 async function loadAdminData() {
-  const [profiles, attempts, authResult] = await asAdmin(Promise.all([
-    request<ProfileRow[]>("/rest/v1/profiles?select=id,full_name,role,created_at&order=created_at.desc"),
-    request<AttemptRow[]>("/rest/v1/test_attempts?select=user_id,started_at,completed_at,tests(exam_type)"),
-    request<{ users: AuthUser[] }>("/auth/v1/admin/users?page=1&per_page=1000"),
+  const [profiles, attempts, authUsers] = await asAdmin(Promise.all([
+    requestAll<ProfileRow>("/rest/v1/profiles?select=id,full_name,role,created_at&order=created_at.desc,id"),
+    requestAll<AttemptRow>("/rest/v1/test_attempts?select=user_id,started_at,completed_at,tests(exam_type)&order=id"),
+    requestAllUsers(),
   ]));
-  return { profiles, attempts, authUsers: authResult.users ?? [] };
+  return { profiles, attempts, authUsers };
 }
 
 function formatDate(value: string) {
@@ -161,11 +180,11 @@ export async function getAdminDashboardData() {
     count("/rest/v1/tests?exam_type=eq.SAT&test_type=eq.full"),
     count("/rest/v1/tests?exam_type=eq.EYESH"),
     request<{ year: number | null }[]>("/rest/v1/tests?select=year&exam_type=eq.EYESH&year=not.is.null&order=year.asc"),
-    request<{ amount_mnt: number; plan_code: string; paid_at: string | null; created_at: string }[]>(`/rest/v1/payment_orders?select=amount_mnt,plan_code,paid_at,created_at&status=eq.paid`),
+    requestAll<{ amount_mnt: number; plan_code: string; paid_at: string | null; created_at: string }>("/rest/v1/payment_orders?select=amount_mnt,plan_code,paid_at,created_at&status=eq.paid&order=id"),
     request<(ProfileRow & { school_id: string | null })[]>("/rest/v1/profiles?select=id,full_name,role,created_at,school_id&role=eq.student&order=created_at.desc&limit=5"),
-    request<{ created_at: string }[]>(`/rest/v1/profiles?select=created_at&role=eq.student&created_at=gte.${encodeURIComponent(sixtyDaysAgo)}`),
+    requestAll<{ created_at: string }>(`/rest/v1/profiles?select=created_at&role=eq.student&created_at=gte.${encodeURIComponent(sixtyDaysAgo)}&order=id`),
     request<PaymentOrderRow[]>("/rest/v1/payment_orders?select=id,user_id,plan_code,amount_mnt,status,provider_checkout_id,payment_method,paid_at,created_at&order=created_at.desc&limit=4"),
-    request<{ user_id: string; plan_code: string }[]>("/rest/v1/student_subscriptions?select=user_id,plan_code&status=in.(trialing,active)"),
+    requestAll<{ user_id: string; plan_code: string }>("/rest/v1/student_subscriptions?select=user_id,plan_code&status=in.(trialing,active)&order=id"),
     request<{ id: string; name: string }[]>("/rest/v1/schools?select=id,name"),
     count("/rest/v1/payment_orders?status=in.(pending,checkout_created)"),
   ]));
@@ -242,14 +261,14 @@ export type AdminPayment = {
 };
 
 export async function getAdminPaymentsData() {
-  const [orders, profiles, authResult, subscriptions] = await asAdmin(Promise.all([
+  const [orders, profiles, authUsers, subscriptions] = await asAdmin(Promise.all([
     request<PaymentOrderRow[]>("/rest/v1/payment_orders?select=id,user_id,plan_code,amount_mnt,status,provider_checkout_id,payment_method,paid_at,created_at&order=created_at.desc&limit=200"),
-    request<ProfileRow[]>("/rest/v1/profiles?select=id,full_name,role,created_at"),
-    request<{ users: AuthUser[] }>("/auth/v1/admin/users?page=1&per_page=1000"),
-    request<{ id: string }[]>("/rest/v1/student_subscriptions?select=id&status=in.(trialing,active)"),
+    requestAll<ProfileRow>("/rest/v1/profiles?select=id,full_name,role,created_at&order=id"),
+    requestAllUsers(),
+    requestAll<{ id: string }>("/rest/v1/student_subscriptions?select=id&status=in.(trialing,active)&order=id"),
   ]));
   const profilesById = new Map(profiles.map((profile) => [profile.id, profile]));
-  const authById = new Map((authResult.users ?? []).map((user) => [user.id, user]));
+  const authById = new Map(authUsers.map((user) => [user.id, user]));
   const payments: AdminPayment[] = orders.map((order) => ({
     id: order.id,
     studentName: profilesById.get(order.user_id)?.full_name ?? "Нэргүй сурагч",
@@ -290,7 +309,7 @@ export type AdminMaterialListItem = Test & { status: "draft" | "published" | "ar
 export async function listAdminMaterials(examType: ExamType): Promise<AdminMaterialListItem[]> {
   const tests = await asAdmin(request<(MaterialRow & { is_placement: boolean })[]>(`/rest/v1/tests?select=id,exam_type,title,subject,year,duration_minutes,difficulty,test_type,status,instructions,updated_at,is_placement&exam_type=eq.${examType}&order=updated_at.desc`));
   const testIds = tests.map((test) => test.id);
-  const questions = testIds.length ? await request<{ test_id: string }[]>(`/rest/v1/questions?select=test_id&test_id=in.(${testIds.join(",")})`) : [];
+  const questions = testIds.length ? await requestAll<{ test_id: string }>(`/rest/v1/questions?select=test_id,tests!inner(exam_type)&tests.exam_type=eq.${examType}&order=id`) : [];
   const counts = new Map<string, number>();
   for (const question of questions) counts.set(question.test_id, (counts.get(question.test_id) ?? 0) + 1);
   return tests.map((test) => ({

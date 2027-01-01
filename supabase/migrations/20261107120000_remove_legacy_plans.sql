@@ -8,5 +8,7 @@ alter table public.student_subscriptions add constraint student_subscriptions_pl
   check (plan_code in ('weekly', 'monthly', 'quarterly'));
 
 -- Orders can only be created for plans that are on sale.
+-- The table was created with a length-only check that Postgres gave the same name.
+alter table public.payment_orders drop constraint if exists payment_orders_plan_code_check;
 alter table public.payment_orders add constraint payment_orders_plan_code_check
   check (plan_code in ('weekly', 'monthly', 'quarterly'));

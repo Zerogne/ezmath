@@ -11,7 +11,7 @@ function mapTest(row: { id: string; exam_type: "SAT" | "EYESH"; title: string; s
 
 const listFromDatabase = unstable_cache(async () => {
   const supabase = createPublicClient();
-  const { data, error } = await supabase.from("tests").select(TEST_COLUMNS).eq("status", "published").order("created_at", { ascending: false }).limit(100);
+  const { data, error } = await supabase.from("tests").select(TEST_COLUMNS).eq("status", "published").order("created_at", { ascending: false }).limit(1000);
   if (error) throw new Error("Published tests could not be loaded.");
   const testIds = data.map((row) => row.id);
   // PostgREST returns at most 1000 rows per request, so question rows are read page by page.

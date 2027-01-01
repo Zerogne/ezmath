@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { parseChoices } from "@/lib/class-exams/choices";
 import { requireApprovedTeacher, requireStudent } from "@/lib/data/classrooms";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { fetchAll, fetchAllIn } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 import type { ClassExamStatus, ClassExamSubmissionStatus, Json, SchoolLibraryAnswerType } from "@/lib/supabase/database.types";
 import type { ClassExamChoice } from "@/lib/class-exams/types";
@@ -45,16 +46,17 @@ export type ClassExamSummary = {
 export async function getClassExamBuilder(classroomId: string) {
   const { user, profile } = await requireApprovedTeacher(`/teacher/classes/${classroomId}/exams/new`);
   if (!profile.school_id) redirect("/teacher");
+  const schoolId = profile.school_id;
   const admin = createAdminClient();
-  const [{ data: classroom }, { data: school }, { data: materials, error }, { data: collections, error: collectionError }] = await Promise.all([
+  const [{ data: classroom }, { data: school }, { rows: materials, error }, { data: collections, error: collectionError }] = await Promise.all([
     admin.from("classrooms").select("id, name, school_id, teacher_id").eq("id", classroomId).eq("teacher_id", user.id).eq("school_id", profile.school_id).maybeSingle(),
     admin.from("schools").select("name").eq("id", profile.school_id).maybeSingle(),
-    admin.from("school_library_materials").select("id, title, topic, question_latex, answer_type, answer_key, choices, collection_id, position").eq("school_id", profile.school_id).order("updated_at", { ascending: false }),
+    fetchAll<{ id: string; title: string; topic: string; question_latex: string; answer_type: SchoolLibraryAnswerType; answer_key: string; choices: Json; collection_id: string | null; position: number | null }>((from, to) => admin.from("school_library_materials").select("id, title, topic, question_latex, answer_type, answer_key, choices, collection_id, position").eq("school_id", schoolId).order("updated_at", { ascending: false }).order("id").range(from, to)),
     admin.from("school_library_collections").select("id, title, subject, year, variant").eq("school_id", profile.school_id).order("updated_at", { ascending: false }),
   ]);
   if (!classroom) notFound();
   if (error || collectionError) throw new Error("Бодлогын санг ачаалж чадсангүй.");
-  const problems = (materials ?? []).map((material) => ({
+  const problems = materials.map((material) => ({
     id: material.id,
     title: material.title,
     topic: material.topic,
@@ -251,9 +253,9 @@ async function addQuestionCounts(
   classroomNames: Map<string, string>,
 ): Promise<ClassExamSummary[]> {
   const ids = exams.map((exam) => exam.id);
-  const { data: questions } = ids.length ? await admin.from("class_exam_questions").select("exam_id").in("exam_id", ids) : { data: [] };
+  const questions = await fetchAllIn(ids, (chunk, from, to) => admin.from("class_exam_questions").select("exam_id").in("exam_id", chunk).order("id").range(from, to));
   const counts = new Map<string, number>();
-  for (const question of questions ?? []) counts.set(question.exam_id, (counts.get(question.exam_id) ?? 0) + 1);
+  for (const question of questions) counts.set(question.exam_id, (counts.get(question.exam_id) ?? 0) + 1);
   return exams.map((exam) => ({
     id: exam.id,
     classroomId: exam.classroom_id,

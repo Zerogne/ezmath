@@ -64,7 +64,7 @@ Outside CI, Playwright reuses any server already on port 3100, so stop a stale o
 
 ## Database
 
-The schema is versioned in `supabase/migrations/` (timestamped). `supabase/schema.sql` is an outdated early snapshot (August 2026); read the migrations or `lib/supabase/database.types.ts` for the current schema. Every new table needs RLS with ownership predicates. Commit every migration and regenerate `database.types.ts` after schema changes.
+The schema is versioned in `supabase/migrations/` (timestamped). `supabase/schema.sql` is an outdated early snapshot (August 2026); read the migrations or `lib/supabase/database.types.ts` for the current schema. Every new table needs RLS with ownership predicates, and explicit grants: new tables give `anon`/`authenticated` no write access by default. Scores, answers and attempt status are written only with the service role. Wrap `auth.uid()` and `is_admin()` in `(select …)` inside policies. Lists that can pass 1000 rows must use `fetchAll`/`fetchAllIn` (`lib/supabase/fetch-all.ts`). Commit every migration and regenerate `database.types.ts` after schema changes.
 
 ## Other references
 

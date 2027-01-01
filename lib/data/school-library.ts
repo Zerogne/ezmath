@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { parseChoices } from "@/lib/class-exams/choices";
 import { requireApprovedTeacher } from "@/lib/data/classrooms";
 import { requireSchoolAdmin } from "@/lib/data/school-dashboard";
+import { fetchAll } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
 import type { Json, SchoolLibraryAnswerType } from "@/lib/supabase/database.types";
 
@@ -68,16 +69,16 @@ async function libraryIdentity(role: LibraryRole, nextPath: string) {
 export async function getLibrary(role: LibraryRole) {
   const { userId, schoolId, accountName } = await libraryIdentity(role, role === "teacher" ? "/teacher/library" : "/school/library");
   const supabase = await createClient();
-  const [{ data: school }, { data: rows, error }, { data: collectionRows, error: collectionError }, { data: memberships }] = await Promise.all([
+  const [{ data: school }, { rows, error }, { data: collectionRows, error: collectionError }, { rows: memberships, error: membershipError }] = await Promise.all([
     supabase.from("schools").select("name").eq("id", schoolId).maybeSingle(),
-    supabase.from("school_library_materials").select(materialColumns).eq("school_id", schoolId).is("collection_id", null).order("updated_at", { ascending: false }),
+    fetchAll<MaterialRow>((from, to) => supabase.from("school_library_materials").select(materialColumns).eq("school_id", schoolId).is("collection_id", null).order("updated_at", { ascending: false }).order("id").range(from, to)),
     supabase.from("school_library_collections").select("id, created_by, title, subject, year, variant, description, updated_at").eq("school_id", schoolId).order("updated_at", { ascending: false }),
-    supabase.from("school_library_materials").select("collection_id").eq("school_id", schoolId).not("collection_id", "is", null),
+    fetchAll<{ collection_id: string | null }>((from, to) => supabase.from("school_library_materials").select("collection_id").eq("school_id", schoolId).not("collection_id", "is", null).order("id").range(from, to)),
   ]);
-  if (error || collectionError) throw new Error("Сургуулийн бодлогын санг ачаалж чадсангүй.");
+  if (error || collectionError || membershipError) throw new Error("Сургуулийн бодлогын санг ачаалж чадсангүй.");
 
   const counts = new Map<string, number>();
-  for (const row of memberships ?? []) if (row.collection_id) counts.set(row.collection_id, (counts.get(row.collection_id) ?? 0) + 1);
+  for (const row of memberships) if (row.collection_id) counts.set(row.collection_id, (counts.get(row.collection_id) ?? 0) + 1);
   const collections: LibraryCollectionSummary[] = (collectionRows ?? []).map((row) => ({
     id: row.id,
     createdBy: row.created_by,
@@ -95,7 +96,7 @@ export async function getLibrary(role: LibraryRole) {
     schoolName: school?.name || "Сургууль",
     currentUserId: userId,
     canManageAll: role === "school_admin",
-    materials: (rows ?? []).map(toMaterial),
+    materials: rows.map(toMaterial),
     collections,
   };
 }
