@@ -4,8 +4,10 @@ import { z } from "zod";
 import { aiErrorMessage, AI_MODEL, generateStructured, isAiConfigured } from "@/lib/ai/claude";
 import { shouldClaim } from "@/lib/ai/claim";
 import { AttemptAnalysisSchema } from "@/lib/ai/attempt-analysis";
+import { examVisible, SAT_ENABLED } from "@/lib/features";
 import { daysUntil, examDate, goalFromProfile, goalIncludes, GOAL_COLUMNS, GRADE_LABELS } from "@/lib/goals";
 import { coreMathCourse } from "@/lib/learning/course-catalog";
+import { reportServerError } from "@/lib/monitoring/server";
 import { hasPaidAccess } from "@/lib/payments/entitlement";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/supabase/database.types";
@@ -34,7 +36,7 @@ export type PlanState =
   | { status: "failed" }
   | { status: "ready"; plan: StudyPlan; weekStart: string };
 
-const SYSTEM = `Та EzMath платформын математикийн багш. Монголын ЭЕШ болон SAT Math-д бэлдэж буй сурагчид 7 хоногийн суралцах төлөвлөгөө гаргана.
+const SYSTEM = `Та EzMath платформын математикийн багш. Монголын ${SAT_ENABLED ? "ЭЕШ болон SAT Math-д" : "ЭЕШ-д"} бэлдэж буй сурагчид 7 хоногийн суралцах төлөвлөгөө гаргана.
 - Зөвхөн монгол хэлээр (кирилл), сурагчид "чи" гэж хандаж бич.
 - Сурагчийн 7 хоногт зарцуулж чадах цагийг хэтрүүлж болохгүй. Долоо хоногт нэг өдрийг амралт эсвэл хөнгөн давталт болго.
 - Сул сэдвүүдэд илүү цаг өг. Зөвхөн өгөгдсөн сэдэв, хичээл, сорилын нэрийг ашигла; байхгүй зүйл зохиож болохгүй.
@@ -73,25 +75,30 @@ export async function generateStudyPlan(userId: string) {
     const days = WEEKDAYS.map((day) => plan.days.find((item) => item.day === day) ?? { day, minutes: 0, tasks: [] });
     await admin.from("ai_study_plans").update({ status: "ready", content: { ...plan, days } as unknown as Json, model: AI_MODEL, updated_at: new Date().toISOString() }).eq("user_id", userId).eq("week_start", weekStart);
   } catch (error) {
-    console.error("Study plan failed", { userId, error: aiErrorMessage(error) });
     await admin.from("ai_study_plans").update({ status: "failed", error: aiErrorMessage(error), updated_at: new Date().toISOString() }).eq("user_id", userId).eq("week_start", weekStart);
+    await reportServerError(error, { where: "generateStudyPlan", weekStart });
   }
 }
 
 async function buildPrompt(userId: string) {
   const admin = createAdminClient();
   const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
-  const [{ data: profile }, { data: attempts }, { data: analyses }, { data: published }] = await Promise.all([
+  const [{ data: profile }, { data: recentAttempts }, { data: analyses }, { data: published }] = await Promise.all([
     admin.from("profiles").select(GOAL_COLUMNS).eq("id", userId).maybeSingle(),
     admin.from("test_attempts").select("id, test_id, score, completed_at").eq("user_id", userId).eq("status", "submitted").gte("completed_at", since).order("completed_at", { ascending: false }).limit(20),
-    admin.from("ai_attempt_analyses").select("content").eq("user_id", userId).eq("status", "ready").order("created_at", { ascending: false }).limit(1),
+    admin.from("ai_attempt_analyses").select("attempt_id, content").eq("user_id", userId).eq("status", "ready").order("created_at", { ascending: false }).limit(20),
     admin.from("tests").select("id, title, exam_type, test_type").eq("status", "published").in("test_type", ["full", "previous-year"]).order("created_at", { ascending: false }).limit(60),
   ]);
   const goal = goalFromProfile(profile);
-  const attemptIds = (attempts ?? []).map((row) => row.id);
+  // Attempts and analyses of a hidden exam must not shape the plan.
+  const recentTestIds = [...new Set((recentAttempts ?? []).map((row) => row.test_id))];
+  const { data: recentTests } = recentTestIds.length ? await admin.from("tests").select("id, exam_type").in("id", recentTestIds) : { data: [] };
+  const visibleTests = new Set((recentTests ?? []).filter((test) => examVisible(test.exam_type)).map((test) => test.id));
+  const attempts = (recentAttempts ?? []).filter((row) => visibleTests.has(row.test_id));
+  const attemptIds = attempts.map((row) => row.id);
   const { data: answers } = attemptIds.length ? await admin.from("attempt_answers").select("question_id, is_correct").in("attempt_id", attemptIds) : { data: [] };
-  const questionIds = [...new Set((answers ?? []).map((row) => row.question_id))];
-  const { data: questions } = questionIds.length ? await admin.from("questions").select("id, topic").in("id", questionIds) : { data: [] };
+  // Looked up by test: hundreds of question ids would overflow the request URL.
+  const { data: questions } = visibleTests.size ? await admin.from("questions").select("id, topic").in("test_id", [...visibleTests]) : { data: [] };
   const topicOf = new Map((questions ?? []).map((row) => [row.id, row.topic?.trim() || "Бусад"]));
   const topics = new Map<string, { correct: number; total: number }>();
   for (const answer of answers ?? []) {
@@ -101,10 +108,10 @@ async function buildPrompt(userId: string) {
     topics.set(topic, t);
   }
   const weakest = [...topics].filter(([, t]) => t.total >= 3).sort((a, b) => a[1].correct / a[1].total - b[1].correct / b[1].total).slice(0, 8);
-  const tested = new Set((attempts ?? []).map((row) => row.test_id));
-  const examsWanted = (["EYESH", "SAT"] as const).filter((exam) => !goal || goalIncludes(goal, exam));
+  const tested = new Set(attempts.map((row) => row.test_id));
+  const examsWanted = (["EYESH", "SAT"] as const).filter((exam) => examVisible(exam) && (!goal || goalIncludes(goal, exam)));
   const untakenMocks = (published ?? []).filter((test) => examsWanted.includes(test.exam_type) && !tested.has(test.id)).slice(0, 6);
-  const latestAnalysis = AttemptAnalysisSchema.safeParse(analyses?.[0]?.content);
+  const latestAnalysis = AttemptAnalysisSchema.safeParse(analyses?.find((row) => attemptIds.includes(row.attempt_id))?.content);
 
   const goalLines = goal ? examsWanted.map((exam) => {
     const target = exam === "EYESH" ? goal.eyeshGoal : goal.satGoal;
@@ -118,7 +125,7 @@ async function buildPrompt(userId: string) {
     `- Анги: ${goal?.grade ? GRADE_LABELS[goal.grade] : "тодорхойгүй"}`,
     `- 7 хоногт бэлдэж чадах цаг: ${goal?.weeklyStudyHours ? `~${goal.weeklyStudyHours} цаг` : "тодорхойгүй (~5 цаг гэж үз)"}`,
     "",
-    attempts?.length ? `Сүүлийн 30 хоногт ${attempts.length} сорил өгсөн. Оноо (шинээс хуучин руу): ${attempts.map((row) => row.score).join(", ")}.` : "Сүүлийн 30 хоногт сорил өгөөгүй.",
+    attempts.length ? `Сүүлийн 30 хоногт ${attempts.length} сорил өгсөн. Оноо (шинээс хуучин руу): ${attempts.map((row) => row.score).join(", ")}.` : "Сүүлийн 30 хоногт сорил өгөөгүй.",
     weakest.length ? ["Сул сэдвүүд (зөв / нийт):", ...weakest.map(([topic, t]) => `- ${topic}: ${t.correct} / ${t.total}`)].join("\n") : "Сэдвийн өгөгдөл хангалтгүй.",
     latestAnalysis.success ? `Сүүлийн сорилын дүгнэлт: ${latestAnalysis.data.summary} Анхаарах: ${latestAnalysis.data.weaknesses.map((w) => w.topic).join(", ")}.` : "",
     "",

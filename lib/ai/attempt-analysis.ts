@@ -2,7 +2,9 @@ import "server-only";
 import { z } from "zod";
 import { aiErrorMessage, AI_MODEL, generateStructured, isAiConfigured } from "@/lib/ai/claude";
 import { shouldClaim } from "@/lib/ai/claim";
+import { examVisible, SAT_ENABLED } from "@/lib/features";
 import { daysUntil, examDate, goalFromProfile, GOAL_COLUMNS } from "@/lib/goals";
+import { reportServerError } from "@/lib/monitoring/server";
 import { hasPaidAccess } from "@/lib/payments/entitlement";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/supabase/database.types";
@@ -28,7 +30,7 @@ export type AnalysisState =
   | { status: "failed" }
   | { status: "ready"; analysis: AttemptAnalysis };
 
-const SYSTEM = `Та EzMath платформын математикийн багш. Монголын ЭЕШ болон SAT Math-д бэлдэж буй сурагчийн шалгалтын үр дүнд дүн шинжилгээ хийнэ.
+const SYSTEM = `Та EzMath платформын математикийн багш. Монголын ${SAT_ENABLED ? "ЭЕШ болон SAT Math-д" : "ЭЕШ-д"} бэлдэж буй сурагчийн шалгалтын үр дүнд дүн шинжилгээ хийнэ.
 - Зөвхөн монгол хэлээр (кирилл), сурагчид "чи" гэж хандаж, урам өгсөн боловч шударга бич.
 - Зөвхөн өгөгдсөн тоо баримт дээр тулгуурла. Байхгүй сэдэв, асуулт, тоо зохиож болохгүй.
 - Сэдвийн нэрийг өгөгдлөөс яг хуулж бич.
@@ -42,8 +44,8 @@ export async function readAttemptAnalysis(userId: string, attemptId: string): Pr
   const admin = createAdminClient();
   const { data: attempt } = await admin.from("test_attempts").select("id, user_id, test_id, status").eq("id", attemptId).maybeSingle();
   if (!attempt || attempt.user_id !== userId || attempt.status !== "submitted") return { status: "unavailable" };
-  const { data: test } = await admin.from("tests").select("test_type").eq("id", attempt.test_id).maybeSingle();
-  if (!test || !isMock(test.test_type) || !isAiConfigured()) return { status: "unavailable" };
+  const { data: test } = await admin.from("tests").select("test_type, exam_type").eq("id", attempt.test_id).maybeSingle();
+  if (!test || !examVisible(test.exam_type) || !isMock(test.test_type) || !isAiConfigured()) return { status: "unavailable" };
   if (!await hasPaidAccess(userId)) return { status: "locked" };
   const { data: row } = await admin.from("ai_attempt_analyses").select("status, content").eq("attempt_id", attemptId).maybeSingle();
   if (!row || row.status === "pending") return { status: "pending" };
@@ -72,8 +74,8 @@ export async function generateAttemptAnalysis(userId: string, attemptId: string)
     const analysis = await generateStructured(AttemptAnalysisSchema, SYSTEM, prompt);
     await admin.from("ai_attempt_analyses").update({ status: "ready", content: analysis as unknown as Json, model: AI_MODEL, updated_at: new Date().toISOString() }).eq("attempt_id", attemptId);
   } catch (error) {
-    console.error("Attempt analysis failed", { attemptId, error: aiErrorMessage(error) });
     await admin.from("ai_attempt_analyses").update({ status: "failed", error: aiErrorMessage(error), updated_at: new Date().toISOString() }).eq("attempt_id", attemptId);
+    await reportServerError(error, { where: "generateAttemptAnalysis", attemptId });
   }
 }
 
