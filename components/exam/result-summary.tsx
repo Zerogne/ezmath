@@ -28,8 +28,8 @@ export function ResultSummary({ test }: { test: Test }) {
     { href: SAT_ENABLED && test.examType === "SAT" ? "/tests?exam=SAT#bank" : "/dashboard/exercises", icon: BookOpenCheck, title: "Сул сэдвээ давтах", text: test.examType === "SAT" ? "Бодлогын сангаас ур чадвараар шүүж бод" : "Сэдэвчилсэн дасгал хий", bg: "#FFF6CC" },
     { href: `/tests/${test.id}`, icon: RotateCcw, title: "Дахин өгөх", text: "Ахицаа хэмжиж, оноогоо ахиул", bg: "#E9FBF2" },
   ];
-  return <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
-    <section className="rounded-[26px] border-2 border-[#EEF0F6] bg-white p-6 text-center sm:p-10">
+  return <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
+    <section className="flex flex-col justify-center rounded-[26px] border-2 border-[#EEF0F6] bg-white p-6 text-center sm:p-10">
       <Ezi pose={result.accuracy >= 80 ? "trophy" : result.accuracy >= 50 ? "celebrate" : "read"} size={150} className="mx-auto block"/>
       <p className="mt-2 text-sm font-semibold uppercase tracking-[0.14em] text-[#2B4BE8]">Таны үр дүн</p>
       <h1 className="mt-2 text-[56px] font-medium leading-none tracking-[-0.03em] sm:text-[72px]">{result.score}<span className="text-[28px] text-[#9AA0B4] sm:text-[34px]"> / {result.maxScore}</span></h1>
@@ -42,8 +42,8 @@ export function ResultSummary({ test }: { test: Test }) {
       </div>
       {result.unanswered > 0 && <p className="mt-4 text-sm text-[#5B6275]">Хариулаагүй: {result.unanswered}</p>}
     </section>
-    {attemptId && test.type !== "practice" && <div className="lg:col-start-1"><AttemptAnalysisCard attemptId={attemptId}/></div>}
-    <aside className="space-y-4">
+    {attemptId && test.type !== "practice" && <div className="empty:hidden lg:col-span-2 lg:row-start-2"><AttemptAnalysisCard attemptId={attemptId}/></div>}
+    <aside className="space-y-4 lg:col-start-2 lg:row-start-1">
       <section className="rounded-[26px] border-2 border-[#EEF0F6] bg-white p-6">
         <h2 className="font-sans text-lg font-semibold tracking-normal">Дараагийн алхам</h2>
         <div className="mt-4 space-y-2.5">{steps.map(({ href, icon: Icon, title, text, bg }) => <Link key={title} href={href} className="flex items-center gap-3.5 rounded-2xl border-2 border-[#EEF0F6] p-3.5 transition hover:border-[#C9CDDA]"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl" style={{ background: bg }}><Icon size={19}/></span><span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold">{title}</span><span className="block truncate text-xs text-[#5B6275]">{text}</span></span><ArrowRight size={16} className="shrink-0 text-[#9AA0B4]"/></Link>)}</div>

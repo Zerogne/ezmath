@@ -59,9 +59,9 @@ export function AttemptAnalysisCard({ attemptId }: { attemptId: string }) {
   const { analysis } = state;
   return <section className={card}>
     {heading}
-    <p className="mt-3 text-[16px] leading-7">{analysis.summary}</p>
+    <p className="mt-3 max-w-4xl text-[16px] leading-7">{analysis.summary}</p>
     {analysis.strengths.length > 0 && <div className="mt-6"><h3 className="text-sm font-semibold text-[#15803D]">Сайн тал</h3><ul className="mt-2 space-y-1.5 text-[15px] leading-6">{analysis.strengths.map((item) => <li key={item} className="flex gap-2"><span className="text-[#16A34A]">✓</span>{item}</li>)}</ul></div>}
-    {analysis.weaknesses.length > 0 && <div className="mt-6"><h3 className="text-sm font-semibold text-[#BE123C]">Анхаарах сэдвүүд</h3><div className="mt-2 space-y-2.5">{analysis.weaknesses.map((item) => <div key={item.topic} className="rounded-2xl bg-[#FFF5F6] p-4"><p className="font-semibold">{item.topic}</p><p className="mt-1 text-sm leading-6 text-[#5B6275]">{item.issue}</p><p className="mt-1.5 text-sm font-medium leading-6">→ {item.action}</p></div>)}</div></div>}
+    {analysis.weaknesses.length > 0 && <div className="mt-6"><h3 className="text-sm font-semibold text-[#BE123C]">Анхаарах сэдвүүд</h3><div className="mt-2 grid gap-3 md:grid-cols-2">{analysis.weaknesses.map((item) => <div key={item.topic} className="rounded-2xl bg-[#FFF5F6] p-4"><p className="font-semibold">{item.topic}</p><p className="mt-1 text-sm leading-6 text-[#5B6275]">{item.issue}</p><p className="mt-1.5 text-sm font-medium leading-6">→ {item.action}</p></div>)}</div></div>}
     <div className="mt-6 grid gap-3 sm:grid-cols-2">
       <div className="rounded-2xl bg-[#FFF0E6] p-4"><h3 className="text-sm font-semibold">Цагийн менежмент</h3><p className="mt-1 text-sm leading-6">{analysis.timeManagement}</p></div>
       <div className="rounded-2xl bg-[#E8EEFF] p-4"><h3 className="text-sm font-semibold">Зорилго хүртэл</h3><p className="mt-1 text-sm leading-6">{analysis.goalOutlook}</p></div>
